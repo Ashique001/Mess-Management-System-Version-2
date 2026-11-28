@@ -1,4 +1,4 @@
-// The super admin's start page: platform totals and every mess.
+// Every mess on the platform, with search, filter, approval and adding.
 
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -7,7 +7,7 @@ import { useFeedback } from '../../components/Feedback.jsx'
 import MessStatusTag from '../../components/MessStatusTag.jsx'
 import Pagination from '../../components/Pagination.jsx'
 import { Loaded } from '../../components/State.jsx'
-import { Button, Card, Input, PageHeader, Select, StatCard } from '../../components/ui.jsx'
+import { Button, Card, Input, PageHeader, Select } from '../../components/ui.jsx'
 import { useAction } from '../../hooks/useAction.js'
 import { useApi } from '../../hooks/useApi.js'
 import { api } from '../../lib/api.js'
@@ -25,7 +25,6 @@ export default function Messes() {
   const { notify } = useFeedback()
   const { run, busy } = useAction()
 
-  const stats = useApi('/platform/stats')
   const query = useApi(`/platform/messes?${new URLSearchParams({ status, search, page })}`)
 
   const filter = (changes) => {
@@ -33,17 +32,12 @@ export default function Messes() {
     setParams(Object.fromEntries(Object.entries(next).filter(([, value]) => value)))
   }
 
-  const reload = () => {
-    stats.reload()
-    query.reload()
-  }
-
   const approve = async (mess) => {
     const done = await run(
       () => api.patch(`/platform/messes/${mess.id}`, { status: 'active' }),
       `${mess.name} approved.`,
     )
-    if (done) reload()
+    if (done) query.reload()
   }
 
   const columns = [
@@ -97,27 +91,14 @@ export default function Messes() {
 
   return (
     <>
-      <PageHeader title="🛡️ PLATFORM OVERVIEW" subtitle="All messes that use your service" />
-
-      <Loaded query={stats}>
-        {({ messes, activeMembers, users }) => (
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 wide:grid-cols-6">
-            <StatCard label="MESSES" value={messes.total} />
-            <StatCard label="PENDING" value={messes.pending} tone="amber" />
-            <StatCard label="ACTIVE" value={messes.active} tone="green" />
-            <StatCard label="SUSPENDED" value={messes.suspended} tone="red" />
-            <StatCard label="ADMINS & MANAGERS" value={users} />
-            <StatCard label="ACTIVE MEMBERS" value={activeMembers} tone="blue" />
-          </div>
-        )}
-      </Loaded>
+      <PageHeader title="🛡️ MESSES" subtitle="All messes that use your service" />
 
       {adding && (
         <NewMess
           onCancel={() => setAdding(false)}
           onCreated={(mess) => {
             setAdding(false)
-            reload()
+            query.reload()
             notify(`${mess.name} created.`)
           }}
         />

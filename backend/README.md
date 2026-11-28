@@ -177,6 +177,7 @@ Dates are `YYYY-MM-DD`. Amounts are in taka with up to two decimals.
 | Method and path | Body or query |
 |---|---|
 | `GET /platform/stats` | |
+| `GET /platform/growth` | `?months=6` (3 to 24) |
 | `GET /platform/messes` | `?status=&search=&page=` |
 | `POST /platform/messes` | `messName, name, email, password, address?, phone?, memberLimit?` |
 | `GET /platform/messes/:messId` | |

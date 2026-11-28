@@ -51,6 +51,24 @@ describe('messes', () => {
     })
   })
 
+  it('shows growth by month', async () => {
+    const { token } = await makeMess()
+    await makeMess({ status: 'pending' })
+    await api(token).post('/members').send({ name: 'Arif' })
+    await api(token).post('/members').send({ name: 'Left', active: false })
+
+    const growth = await owner.get('/platform/growth?months=3')
+    expect(growth.status).toBe(200)
+    expect(growth.body.messes).toHaveLength(3)
+    expect(growth.body.messes[0]).toMatchObject({ added: 0, total: 0 })
+    expect(growth.body.messes[2]).toMatchObject({ added: 2, total: 2 })
+    expect(growth.body.activeMembers[2]).toMatchObject({ added: 1, total: 1 })
+
+    // An unreasonable number of months falls back to six.
+    expect((await owner.get('/platform/growth?months=999')).body.messes).toHaveLength(6)
+    expect((await api(token).get('/platform/growth')).status).toBe(403)
+  })
+
   it('treats search text as plain text', async () => {
     await makeMess()
     const response = await owner.get(`/platform/messes?search=${encodeURIComponent('.*(')}`)
