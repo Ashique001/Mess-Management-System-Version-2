@@ -11,7 +11,7 @@ const NAV = 'h-10 px-4 text-sm aria-[current=page]:ring-2 aria-[current=page]:ri
 export default function PublicHeader() {
   return (
     <header
-      className={`${PAGE} flex items-center justify-between gap-3 py-4 sm:py-5 [@media(max-height:700px)]:py-3`}
+      className={`${PAGE} flex items-center justify-between gap-3 py-4 sm:py-5 [@media(max-height:780px)]:py-3`}
     >
       <Brand />
       <nav aria-label="Account" className="flex gap-2">

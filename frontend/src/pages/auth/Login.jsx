@@ -60,18 +60,18 @@ export default function Login() {
         />
         <AuthButton disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</AuthButton>
       </form>
-      <p className="mt-6 text-center text-sm text-indigo-100/75 [@media(max-height:700px)]:mt-4">
+      <p className="mt-6 text-center text-sm text-indigo-100/75 [@media(max-height:780px)]:mt-4">
         New mess?{' '}
         <Link to="/register" className={AUTH_LINK}>
           Register it here
         </Link>
       </p>
-      <p className="mt-5 border-t border-white/15 pt-4 text-center text-[13px] text-indigo-100/70 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:pt-3">
+      <p className="mt-5 border-t border-white/15 pt-4 text-center text-[13px] text-indigo-100/70 [@media(max-height:780px)]:mt-3 [@media(max-height:780px)]:pt-3">
         Forgot your password? Ask your mess admin or the platform owner to set a new one.
       </p>
       {/* Only in development: the accounts of "npm run demo". */}
       {import.meta.env.DEV && (
-        <p className="mt-4 rounded-xl bg-white/10 px-3.5 py-2.5 text-[13px] text-indigo-100/80 [@media(max-height:700px)]:mt-3">
+        <p className="mt-4 rounded-xl bg-white/10 px-3.5 py-2.5 text-[13px] text-indigo-100/80 [@media(max-height:780px)]:mt-3">
           Demo server: owner@demo.test, admin@demo.test or manager@demo.test with password
           demo-password.
         </p>

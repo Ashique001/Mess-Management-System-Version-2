@@ -51,7 +51,7 @@ export default function ExampleSheet() {
             return (
               <li
                 key={member.name}
-                className={`${COLUMNS} border-b border-slate-100 px-5 py-2 sm:px-6 [@media(max-height:700px)]:py-1`}
+                className={`${COLUMNS} border-b border-slate-100 px-5 py-2 sm:px-6 [@media(max-height:780px)]:py-1`}
               >
                 <span className="truncate font-semibold">{member.name}</span>
                 {MEALS.map((meal) => (

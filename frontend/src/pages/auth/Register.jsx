@@ -111,7 +111,7 @@ export default function Register() {
         </div>
         <AuthButton disabled={busy}>{busy ? 'Registering…' : 'Register mess'}</AuthButton>
       </form>
-      <p className="mt-5 text-center text-sm text-indigo-100/75 [@media(max-height:700px)]:mt-3">
+      <p className="mt-5 text-center text-sm text-indigo-100/75 [@media(max-height:780px)]:mt-3">
         Already registered?{' '}
         <Link to="/login" className={AUTH_LINK}>
           Log in

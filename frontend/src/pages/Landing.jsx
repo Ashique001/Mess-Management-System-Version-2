@@ -33,7 +33,7 @@ export default function Landing() {
       <PublicHeader />
 
       <main
-        className={`${PAGE} grid flex-1 content-center items-center gap-10 py-8 lg:grid-cols-[1fr_32rem] lg:gap-14 [@media(max-height:700px)]:py-3`}
+        className={`${PAGE} grid flex-1 content-center items-center gap-10 py-8 lg:grid-cols-[1fr_32rem] lg:gap-14 [@media(max-height:780px)]:py-3`}
       >
         <div className="max-lg:text-center">
           <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl xl:text-6xl">
@@ -60,7 +60,7 @@ export default function Landing() {
 
       <footer className="border-t border-white/15 bg-night/25">
         <ul
-          className={`${PAGE} grid gap-x-8 gap-y-5 py-6 sm:grid-cols-2 lg:grid-cols-4 [@media(max-height:700px)]:py-4`}
+          className={`${PAGE} grid gap-x-8 gap-y-5 py-6 sm:grid-cols-2 lg:grid-cols-4 [@media(max-height:780px)]:py-4`}
         >
           {FEATURES.map((feature) => (
             <li key={feature.title}>
@@ -69,7 +69,7 @@ export default function Landing() {
             </li>
           ))}
         </ul>
-        <Credits className="border-t border-white/10 px-5 py-3 [@media(max-height:700px)]:py-2" />
+        <Credits className="border-t border-white/10 px-5 py-3 [@media(max-height:780px)]:py-2" />
       </footer>
     </div>
   )

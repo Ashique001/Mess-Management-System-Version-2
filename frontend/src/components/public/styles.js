@@ -1,7 +1,7 @@
 // Class names shared by the front page, login and registration.
 
 /** The width and side spacing of every row, so that edges line up across pages. */
-export const PAGE = 'mx-auto w-full max-w-[120rem] px-5 sm:px-8 lg:px-12 xl:px-20'
+export const PAGE = 'mx-auto w-full max-w-[80rem] px-5 sm:px-8 lg:px-12 xl:px-20'
 
 const BUTTON =
   'inline-flex items-center justify-center rounded-lg font-semibold whitespace-nowrap transition focus-visible:outline-glow'
