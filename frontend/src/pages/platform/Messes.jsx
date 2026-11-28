@@ -52,6 +52,12 @@ export default function Messes() {
             {m.name}
           </Link>
           {m.address && <div className="text-xs text-slate-500">{m.address}</div>}
+          {/* On phones the transaction ID has no column of its own. */}
+          {m.transactionId && (
+            <div className="text-xs break-all text-slate-500 sm:hidden">
+              TrxID: {m.transactionId}
+            </div>
+          )}
         </>
       ),
     },
@@ -75,6 +81,12 @@ export default function Messes() {
       label: 'Members',
       align: 'center',
       render: (m) => `${m.activeMembers} / ${m.memberLimit}`,
+    },
+    {
+      key: 'transactionId',
+      label: 'Transaction ID',
+      hideSmall: true,
+      render: (m) => m.transactionId || '—',
     },
     { key: 'status', label: 'Status', render: (m) => <MessStatusTag status={m.status} /> },
     {

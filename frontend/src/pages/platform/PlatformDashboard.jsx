@@ -121,6 +121,11 @@ function NewestMesses({ query, onApprove, busy }) {
                     {mess.admin ? `${mess.admin.name}, ` : ''}joined{' '}
                     {formatDate(toIso(new Date(mess.createdAt)))}
                   </div>
+                  {mess.transactionId && (
+                    <div className="text-xs break-all text-slate-700">
+                      TrxID: <strong>{mess.transactionId}</strong>
+                    </div>
+                  )}
                 </div>
                 <MessStatusTag status={mess.status} />
                 {mess.status === 'pending' && (

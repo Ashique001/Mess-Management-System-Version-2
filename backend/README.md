@@ -131,7 +131,7 @@ Errors look like this, with a matching HTTP status:
 | Method and path | Body | Result |
 |---|---|---|
 | `GET /health` | | `{ status }` |
-| `POST /auth/register` | `messName, name, email, password, address?, phone?` | `{ token, user, mess }` |
+| `POST /auth/register` | `messName, name, email, password, address?, phone?, transactionId?` | `{ token, user, mess }` |
 | `POST /auth/login` | `email, password` | `{ token, user, mess }` |
 
 ### Any logged-in user

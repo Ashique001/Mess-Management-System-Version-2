@@ -52,7 +52,10 @@ export async function platformGrowth(monthCount, now = new Date()) {
   }
 }
 
-/** Each mess with its admin and the number of active members. */
+/**
+ * Each mess with its admin, the number of active members and the payment
+ * transaction ID. For the super admin only.
+ */
 export async function summariseMesses(messes) {
   const ids = messes.map((m) => m._id)
   const [counts, admins] = await Promise.all([
@@ -68,6 +71,7 @@ export async function summariseMesses(messes) {
     const admin = adminOf.get(String(mess._id))
     return {
       ...messView(mess),
+      transactionId: mess.transactionId,
       activeMembers: countOf.get(String(mess._id)) ?? 0,
       admin: admin ? { name: admin.name, email: admin.email } : null,
     }

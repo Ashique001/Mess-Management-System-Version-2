@@ -8,6 +8,7 @@ import AuthLayout, {
 } from '../../components/public/AuthLayout.jsx'
 import { useForm } from '../../hooks/useForm.js'
 import { useSubmit } from '../../hooks/useSubmit.js'
+import { PAYMENT_NUMBER } from '../../lib/pricing.js'
 
 const EMPTY = {
   messName: '',
@@ -17,6 +18,7 @@ const EMPTY = {
   email: '',
   password: '',
   repeat: '',
+  transactionId: '',
 }
 
 const STEPS = [
@@ -108,6 +110,21 @@ export default function Register() {
             autoComplete="new-password"
             {...form.bind('repeat')}
           />
+          <AuthField
+            label="bKash / Nagad transaction ID"
+            maxLength={30}
+            autoComplete="off"
+            aria-describedby="payment-help"
+            {...form.bind('transactionId')}
+          />
+          <p
+            id="payment-help"
+            className="mb-4 self-end text-[13px] text-indigo-100/80 [@media(max-height:780px)]:mb-3"
+          >
+            Send the plan price to bKash / Nagad{' '}
+            <strong className="whitespace-nowrap text-glow">{PAYMENT_NUMBER}</strong>. Leave
+            empty for the 2-day free trial.
+          </p>
         </div>
         <AuthButton disabled={busy}>{busy ? 'Registering…' : 'Register mess'}</AuthButton>
       </form>

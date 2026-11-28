@@ -22,6 +22,7 @@ import MonthlyOverview from './pages/MonthlyOverview.jsx'
 import MessDetail from './pages/platform/MessDetail.jsx'
 import Messes from './pages/platform/Messes.jsx'
 import PlatformDashboard from './pages/platform/PlatformDashboard.jsx'
+import Pricing from './pages/Pricing.jsx'
 import Reports from './pages/Reports.jsx'
 
 /** Sends a visitor to the login page, remembering where they wanted to go. */
@@ -56,6 +57,7 @@ function AppRoutes() {
     return (
       <Routes>
         <Route index element={<Landing />} />
+        <Route path="pricing" element={<Pricing />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
         <Route path="*" element={<ToLogin />} />

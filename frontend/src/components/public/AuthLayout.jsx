@@ -42,11 +42,11 @@ export default function AuthLayout({
 
 export function AuthField({ label, className = '', ...props }) {
   return (
-    <label className={`mb-4 flex flex-col gap-1.5 [@media(max-height:780px)]:mb-3 ${className}`}>
+    <label className={`mb-4 flex flex-col gap-1.5 [@media(max-height:780px)]:mb-2 [@media(max-height:780px)]:gap-1 ${className}`}>
       <span className="text-sm font-semibold text-indigo-50">{label}</span>
       {/* 16px text on phones stops iPhones from zooming in on a tap. */}
       <input
-        className="h-11 w-full rounded-xl border border-white/25 bg-night/50 px-3.5 text-base text-white transition hover:border-white/40 focus:border-glow focus:bg-night/70 focus:ring-3 focus:ring-glow/25 focus:outline-none sm:text-sm [@media(max-height:780px)]:h-10"
+        className="h-11 w-full rounded-xl border border-white/25 bg-night/50 px-3.5 text-base text-white transition hover:border-white/40 focus:border-glow focus:bg-night/70 focus:ring-3 focus:ring-glow/25 focus:outline-none sm:text-sm [@media(max-height:780px)]:h-9"
         {...props}
       />
     </label>

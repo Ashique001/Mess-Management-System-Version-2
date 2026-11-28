@@ -4,7 +4,14 @@ import { getConfig } from '../config.js'
 import { AppError, badRequest, forbidden } from '../lib/errors.js'
 import { hashPassword, verifyPassword } from '../lib/passwords.js'
 import { signToken } from '../lib/tokens.js'
-import { email, newPassword, optionalText, requiredText, validate } from '../lib/validate.js'
+import {
+  email,
+  newPassword,
+  optionalText,
+  requiredText,
+  transactionId,
+  validate,
+} from '../lib/validate.js'
 import { sessionView } from '../lib/views.js'
 import { authenticate } from '../middleware/auth.js'
 import { rateLimit } from '../middleware/rateLimit.js'
@@ -19,6 +26,7 @@ const registerSchema = z.object({
   name: requiredText('your name', 100),
   email,
   password: newPassword,
+  transactionId,
 })
 
 const loginSchema = z.object({
@@ -56,7 +64,13 @@ authRouter.post('/register', signupLimit, async (req, res) => {
   const input = validate(registerSchema, req.body)
   const status = getConfig().signupAutoApprove ? 'active' : 'pending'
   const { mess, user } = await createMessWithAdmin(
-    { name: input.messName, address: input.address, phone: input.phone, status },
+    {
+      name: input.messName,
+      address: input.address,
+      phone: input.phone,
+      transactionId: input.transactionId,
+      status,
+    },
     { name: input.name, email: input.email, password: input.password },
   )
   startSession(res, user, mess, 201)

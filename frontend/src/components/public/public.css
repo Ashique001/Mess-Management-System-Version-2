@@ -76,6 +76,11 @@ html:has(.public-page) {
   backdrop-filter: blur(22px);
 }
 
+/* The small sphere would sit on the heading of the pricing page. */
+.pricing-page .orb-small {
+  visibility: hidden;
+}
+
 @media (min-width: 64rem) {
   .orb {
     display: block;

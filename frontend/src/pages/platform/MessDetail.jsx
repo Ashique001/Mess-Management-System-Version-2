@@ -119,6 +119,7 @@ function Details({ mess, setMess }) {
     ['Phone', mess.phone || '—'],
     ['Registered', formatDate(toIso(new Date(mess.createdAt)))],
     ['Active members', `${mess.activeMembers} of ${mess.memberLimit}`],
+    ['bKash / Nagad transaction ID', mess.transactionId || '—'],
   ]
 
   return (
