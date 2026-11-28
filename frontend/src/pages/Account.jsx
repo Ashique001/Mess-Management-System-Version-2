@@ -21,15 +21,18 @@ export default function Account() {
   })
 
   return (
-    <>
-      <PageHeader title="🔑 MY ACCOUNT" />
-      <Card className="max-w-lg">
+    // In the middle of the space beside the menu.
+    <div className="mx-auto flex min-h-[calc(100dvh-11rem)] w-full max-w-lg flex-col justify-center gap-4.5 nav:min-h-[calc(100dvh-7.5rem)]">
+      <div className="text-center">
+        <PageHeader title="🔑 MY ACCOUNT" />
+      </div>
+      <Card className="text-center">
         <p className="font-bold">{user.name}</p>
         <p className="text-sm wrap-anywhere text-slate-500">
           {user.email} · {ROLE_NAMES[user.role]}
         </p>
       </Card>
-      <Card as="form" onSubmit={submit} noValidate className="max-w-lg">
+      <Card as="form" onSubmit={submit} noValidate>
         <SectionTitle>CHANGE PASSWORD</SectionTitle>
         <FormError>{error}</FormError>
         <Field label="Current password:">
@@ -49,6 +52,6 @@ export default function Account() {
           {busy ? 'Saving…' : 'Change password'}
         </Button>
       </Card>
-    </>
+    </div>
   )
 }

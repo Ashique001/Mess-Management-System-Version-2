@@ -117,7 +117,14 @@ export const TONES = {
   blue: 'text-blue-600',
 }
 
-export function StatCard({ label, value, tone = 'dark', highlight = false, className = '' }) {
+export function StatCard({
+  label,
+  value,
+  note,
+  tone = 'dark',
+  highlight = false,
+  className = '',
+}) {
   const surface = highlight ? 'border-blue-600 bg-blue-600' : 'border-slate-200 bg-white'
   return (
     <div className={`min-w-0 rounded-xl border p-3.5 sm:p-4.5 ${surface} ${className}`}>
@@ -129,6 +136,7 @@ export function StatCard({ label, value, tone = 'dark', highlight = false, class
       >
         {value}
       </div>
+      {note && <div className="text-xs text-slate-500">{note}</div>}
     </div>
   )
 }

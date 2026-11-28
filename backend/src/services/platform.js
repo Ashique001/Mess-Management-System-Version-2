@@ -1,3 +1,4 @@
+import { growthSeries, monthOf, monthsEndingAt, TIME_ZONE } from '../lib/months.js'
 import { messView } from '../lib/views.js'
 import { Deposit } from '../models/Deposit.js'
 import { Expense } from '../models/Expense.js'
@@ -18,6 +19,37 @@ export async function platformStats() {
     messes.total += count
   }
   return { messes, activeMembers: members, users }
+}
+
+/** How many matching records were created in each month. */
+async function createdPerMonth(Model, match) {
+  const rows = await Model.aggregate([
+    { $match: match },
+    {
+      $group: {
+        _id: { $dateToString: { format: '%Y-%m', date: '$createdAt', timezone: TIME_ZONE } },
+        count: { $sum: 1 },
+      },
+    },
+  ])
+  return new Map(rows.map((row) => [row._id, row.count]))
+}
+
+/**
+ * Growth over the last months. It is worked out from the records that exist
+ * today: deleted messes are not counted, and members are those who are active
+ * now, in the month they were added.
+ */
+export async function platformGrowth(monthCount, now = new Date()) {
+  const [messes, members] = await Promise.all([
+    createdPerMonth(Mess, {}),
+    createdPerMonth(Member, { active: true }),
+  ])
+  const months = monthsEndingAt(monthOf(now), monthCount)
+  return {
+    messes: growthSeries(messes, months),
+    activeMembers: growthSeries(members, months),
+  }
 }
 
 /** Each mess with its admin and the number of active members. */

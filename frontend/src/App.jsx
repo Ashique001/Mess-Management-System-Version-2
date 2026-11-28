@@ -21,6 +21,7 @@ import Members from './pages/Members.jsx'
 import MonthlyOverview from './pages/MonthlyOverview.jsx'
 import MessDetail from './pages/platform/MessDetail.jsx'
 import Messes from './pages/platform/Messes.jsx'
+import PlatformDashboard from './pages/platform/PlatformDashboard.jsx'
 import Reports from './pages/Reports.jsx'
 
 /** Sends a visitor to the login page, remembering where they wanted to go. */
@@ -73,7 +74,8 @@ function AppRoutes() {
         <Route path="account" element={<Account />} />
         {user.role === 'superadmin' ? (
           <>
-            <Route index element={<Navigate to="/platform" replace />} />
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<PlatformDashboard />} />
             <Route path="platform" element={<Messes />} />
             <Route path="platform/messes/:messId" element={<MessDetail />} />
           </>

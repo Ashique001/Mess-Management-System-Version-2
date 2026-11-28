@@ -18,7 +18,12 @@ import { DEFAULT_MEMBER_LIMIT, Mess, MESS_STATUSES } from '../models/Mess.js'
 import { Member } from '../models/Member.js'
 import { User } from '../models/User.js'
 import { createMessWithAdmin } from '../services/accounts.js'
-import { deleteMess, platformStats, summariseMesses } from '../services/platform.js'
+import {
+  deleteMess,
+  platformGrowth,
+  platformStats,
+  summariseMesses,
+} from '../services/platform.js'
 import { findById, findOwned } from '../services/tenant.js'
 
 const memberLimit = z
@@ -30,6 +35,10 @@ const memberLimit = z
 const listQuery = pageQuery.extend({
   status: z.enum(MESS_STATUSES).optional().catch(undefined),
   search: z.string().trim().max(100).catch(''),
+})
+
+const growthQuery = z.object({
+  months: z.coerce.number().int().min(3).max(24).catch(6),
 })
 
 const createSchema = z.object({
@@ -66,6 +75,11 @@ export const platformRouter = Router()
 
 platformRouter.get('/stats', async (req, res) => {
   res.json(await platformStats())
+})
+
+platformRouter.get('/growth', async (req, res) => {
+  const { months } = validate(growthQuery, req.query)
+  res.json(await platformGrowth(months))
 })
 
 platformRouter.get('/messes', async (req, res) => {

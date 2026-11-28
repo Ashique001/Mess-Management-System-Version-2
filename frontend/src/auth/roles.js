@@ -22,7 +22,10 @@ const ADMIN_PAGES = [
   { to: '/settings', icon: '⚙️', label: 'Settings' },
 ]
 
-const PLATFORM_PAGES = [{ to: '/platform', icon: '🛡️', label: 'Messes' }]
+const PLATFORM_PAGES = [
+  { to: '/dashboard', icon: '📊', label: 'Dashboard' },
+  { to: '/platform', icon: '🛡️', label: 'Messes' },
+]
 
 const ACCOUNT = { to: '/account', icon: '🔑', label: 'My Account' }
 
