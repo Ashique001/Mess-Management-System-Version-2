@@ -13,17 +13,6 @@ export function getToken() {
   }
 }
 
-/** When a login token stops working, or null if that cannot be read. */
-export function tokenExpiry(token) {
-  try {
-    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
-    const { exp } = JSON.parse(atob(payload))
-    return exp ? new Date(exp * 1000) : null
-  } catch {
-    return null
-  }
-}
-
 export function setToken(token) {
   fallback = token
   try {

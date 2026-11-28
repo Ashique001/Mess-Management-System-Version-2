@@ -7,6 +7,9 @@ import { APP_NAME } from '../lib/brand.js'
 import BrandMark from './BrandMark.jsx'
 import ProfileMenu from './ProfileMenu.jsx'
 
+// These pages use all the space; the others stop growing on very wide screens.
+const FULL_WIDTH = ['/account', '/settings']
+
 const navClass = ({ isActive }) =>
   `flex min-h-12 items-center gap-3.5 px-5 font-semibold [@media(max-height:640px)]:min-h-9 ${
     isActive ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-slate-800'
@@ -90,7 +93,9 @@ export default function Layout() {
       )}
 
       <main className="min-h-screen px-3.5 pt-20 pb-24 nav:pt-22 nav:pr-6 nav:pb-8 nav:pl-66">
-        <div className="mx-auto flex max-w-[1400px] flex-col gap-4.5">
+        <div
+          className={`mx-auto flex flex-col gap-4.5 ${FULL_WIDTH.includes(pathname) ? '' : 'max-w-[1400px]'}`}
+        >
           <Outlet />
         </div>
       </main>
