@@ -1,73 +1,82 @@
-// The public front page.
+// The public front page. It fills the height of the screen.
 
 import { Link } from 'react-router'
+import Brand from '../components/public/Brand.jsx'
+import ExampleSheet from '../components/public/ExampleSheet.jsx'
 
 const FEATURES = [
   {
-    icon: '🍲',
     title: 'Daily meals',
     text: 'Tick lunch and dinner for every member. Totals add up on their own.',
   },
   {
-    icon: '🛒',
     title: 'Bazar and deposits',
     text: 'Record market spending and the money each member pays in.',
   },
   {
-    icon: '📈',
     title: 'Fair settlement',
     text: 'The meal rate and every balance are calculated for any period.',
   },
   {
-    icon: '👥',
     title: 'Admin and managers',
     text: 'The mess owner stays in charge and lets managers run the daily work.',
   },
 ]
 
-const LINK = 'rounded-md px-5 py-2.5 text-sm font-semibold hover:brightness-95'
+const BUTTON =
+  'inline-flex items-center justify-center rounded-lg font-semibold whitespace-nowrap transition-colors focus-visible:outline-turmeric'
+const PRIMARY = `${BUTTON} bg-turmeric text-ink hover:bg-amber-300`
+const SECONDARY = `${BUTTON} border border-white/25 text-white hover:bg-white/10`
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-slate-900 text-white">
-      <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4">
-        <span className="truncate font-bold sm:text-lg">🍽️ MESS MEAL MANAGEMENT</span>
-        <Link to="/login" className={`${LINK} bg-slate-800 whitespace-nowrap`}>
-          Log in
-        </Link>
+    <div className="flex min-h-dvh flex-col bg-pine text-white">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8 sm:py-5">
+        <Brand />
+        <nav aria-label="Account" className="flex gap-2">
+          <Link to="/login" className={`${SECONDARY} h-10 px-4 text-sm`}>
+            Log in
+          </Link>
+          <Link to="/register" className={`${PRIMARY} h-10 px-4 text-sm max-sm:hidden`}>
+            Register your mess
+          </Link>
+        </nav>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pt-10 pb-16">
-        <div className="text-center">
-          <h1 className="text-3xl leading-tight font-bold sm:text-5xl">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 content-center items-center gap-10 px-5 py-8 sm:px-8 lg:grid-cols-[1fr_32rem] lg:gap-14 [@media(max-height:700px)]:py-3">
+        <div className="max-lg:text-center">
+          <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl xl:text-6xl">
             Run your mess without the notebook
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-slate-300">
+          <p className="mt-5 max-w-md text-lg text-emerald-100/85 max-lg:mx-auto">
             Track meals, market expenses and member deposits, and get the final settlement
-            automatically. Register your mess to start.
+            automatically.
           </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link to="/register" className={`${LINK} bg-blue-600`}>
+          <div className="mt-8 flex flex-wrap gap-3 max-lg:justify-center">
+            <Link to="/register" className={`${PRIMARY} h-12 px-6`}>
               Register your mess
             </Link>
-            <Link to="/login" className={`${LINK} bg-white text-slate-900`}>
+            <Link to="/login" className={`${SECONDARY} h-12 px-6`}>
               I already have an account
             </Link>
           </div>
         </div>
 
-        <ul className="mt-14 grid gap-3.5 sm:grid-cols-2">
+        <div className="flex justify-center lg:justify-end">
+          <ExampleSheet />
+        </div>
+      </main>
+
+      <footer className="border-t border-white/15">
+        <ul className="mx-auto grid max-w-6xl gap-x-8 gap-y-5 px-5 py-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 [@media(max-height:700px)]:py-4">
           {FEATURES.map((feature) => (
-            <li key={feature.title} className="rounded-xl bg-slate-800 p-5">
-              <span className="text-3xl" aria-hidden="true">
-                {feature.icon}
-              </span>
-              <h2 className="mt-2 text-lg font-bold">{feature.title}</h2>
-              <p className="text-sm text-slate-300">{feature.text}</p>
+            <li key={feature.title}>
+              <h2 className="font-display font-bold">{feature.title}</h2>
+              <p className="mt-1 text-sm text-emerald-100/75">{feature.text}</p>
             </li>
           ))}
         </ul>
-      </main>
+      </footer>
     </div>
   )
 }

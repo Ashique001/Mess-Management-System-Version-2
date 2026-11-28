@@ -3,6 +3,14 @@
 @theme {
   --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Noto Sans Bengali', 'Nirmala UI',
     sans-serif;
+  /* The public pages: front page, login and registration. */
+  --font-display: 'Bricolage Grotesque Variable', var(--font-sans);
+  --color-pine: #0d3529;
+  --color-leaf: #17694b;
+  --color-turmeric: #f4b740;
+  --color-mist: #f2f6f3;
+  --color-ink: #12211b;
+
   /* The sidebar is shown from "nav" up, two-column form pages from "wide" up. */
   --breakpoint-nav: 54rem;
   --breakpoint-wide: 69rem;

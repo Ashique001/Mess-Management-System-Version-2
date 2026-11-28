@@ -1,7 +1,11 @@
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/AuthContext.jsx'
-import AuthShell, { FormError } from '../../components/AuthShell.jsx'
-import { Button, Field, Input } from '../../components/ui.jsx'
+import { FormError } from '../../components/AuthShell.jsx'
+import AuthLayout, {
+  AUTH_LINK,
+  AuthButton,
+  AuthField,
+} from '../../components/public/AuthLayout.jsx'
 import { useForm } from '../../hooks/useForm.js'
 import { useSubmit } from '../../hooks/useSubmit.js'
 
@@ -15,6 +19,38 @@ const EMPTY = {
   repeat: '',
 }
 
+const STEPS = [
+  { title: 'Register your mess', text: 'You become its admin.' },
+  { title: 'Get approved', text: 'The platform owner checks and approves your mess.' },
+  { title: 'Start your sheet', text: 'Add members, then record meals, bazar and deposits.' },
+]
+
+function Aside() {
+  return (
+    <>
+      <p className="font-display max-w-md text-4xl leading-[1.1] font-bold tracking-tight text-balance xl:text-5xl">
+        Your mess, ready in three steps
+      </p>
+      <ol className="mt-10 max-w-md space-y-6">
+        {STEPS.map((step, index) => (
+          <li key={step.title} className="flex gap-4">
+            <span
+              className="font-display flex size-9 shrink-0 items-center justify-center rounded-full border border-turmeric/60 font-bold text-turmeric"
+              aria-hidden="true"
+            >
+              {index + 1}
+            </span>
+            <div>
+              <p className="text-lg font-semibold">{step.title}</p>
+              <p className="text-sm text-emerald-100/75">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
+  )
+}
+
 export default function Register() {
   const { register } = useAuth()
   const form = useForm(EMPTY)
@@ -25,48 +61,62 @@ export default function Register() {
   })
 
   return (
-    <AuthShell
+    <AuthLayout
       title="Register your mess"
       subtitle="You become the admin of the mess and can then add managers."
+      aside={<Aside />}
       width="max-w-xl"
     >
       <form onSubmit={submit} noValidate>
         <FormError>{error}</FormError>
         <div className="grid gap-x-4 sm:grid-cols-2">
-          <Field label="Mess name:">
-            <Input maxLength={100} autoFocus {...form.bind('messName')} />
-          </Field>
-          <Field label="Mess phone (optional):">
-            <Input type="tel" maxLength={20} {...form.bind('phone')} />
-          </Field>
+          <AuthField label="Mess name" maxLength={100} autoFocus {...form.bind('messName')} />
+          <AuthField
+            label="Mess phone (optional)"
+            type="tel"
+            maxLength={20}
+            {...form.bind('phone')}
+          />
+          <AuthField
+            label="Address (optional)"
+            className="sm:col-span-2"
+            maxLength={200}
+            autoComplete="street-address"
+            {...form.bind('address')}
+          />
+          <AuthField
+            label="Your name"
+            maxLength={100}
+            autoComplete="name"
+            {...form.bind('name')}
+          />
+          <AuthField
+            label="Your email"
+            type="email"
+            autoComplete="username"
+            {...form.bind('email')}
+          />
+          <AuthField
+            label="Password (8+ characters)"
+            type="password"
+            autoComplete="new-password"
+            {...form.bind('password')}
+          />
+          <AuthField
+            label="Repeat password"
+            type="password"
+            autoComplete="new-password"
+            {...form.bind('repeat')}
+          />
         </div>
-        <Field label="Address (optional):">
-          <Input maxLength={200} autoComplete="street-address" {...form.bind('address')} />
-        </Field>
-        <div className="grid gap-x-4 sm:grid-cols-2">
-          <Field label="Your name:">
-            <Input maxLength={100} autoComplete="name" {...form.bind('name')} />
-          </Field>
-          <Field label="Your email:">
-            <Input type="email" autoComplete="username" {...form.bind('email')} />
-          </Field>
-          <Field label="Password (8+ characters):">
-            <Input type="password" autoComplete="new-password" {...form.bind('password')} />
-          </Field>
-          <Field label="Repeat password:">
-            <Input type="password" autoComplete="new-password" {...form.bind('repeat')} />
-          </Field>
-        </div>
-        <Button type="submit" className="w-full" disabled={busy}>
-          {busy ? 'Registering…' : 'Register mess'}
-        </Button>
+        <AuthButton disabled={busy}>{busy ? 'Registering…' : 'Register mess'}</AuthButton>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-500">
+      <p className="mt-5 text-center text-sm text-slate-500 [@media(max-height:700px)]:mt-3">
         Already registered?{' '}
-        <Link to="/login" className="font-semibold text-blue-700 hover:underline">
+        <Link to="/login" className={AUTH_LINK}>
           Log in
         </Link>
       </p>
-    </AuthShell>
+    </AuthLayout>
   )
 }
