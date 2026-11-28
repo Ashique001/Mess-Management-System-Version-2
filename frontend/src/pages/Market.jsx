@@ -1,3 +1,4 @@
+import { ShoppingCart } from 'lucide-react'
 import CrudPage from '../components/CrudPage.jsx'
 import { Field, Input, Textarea } from '../components/ui.jsx'
 import { usePagedList } from '../hooks/usePagedList.js'
@@ -22,7 +23,8 @@ export default function Market() {
 
   return (
     <CrudPage
-      title="🛒 MARKET & BAZAR EXPENSES"
+      icon={ShoppingCart}
+      title="MARKET & BAZAR EXPENSES"
       formTitle="RECORD BAZAR EXPENSE"
       listTitle="GROCERY BAZAR VOUCHERS"
       noun="expense"

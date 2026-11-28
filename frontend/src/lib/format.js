@@ -49,3 +49,18 @@ export const formatAmount = (value) => {
 }
 
 export const formatMoney = (value) => `৳ ${formatAmount(value)}`
+
+/** A moment in this computer's time: 28 November 2026 at 14:05 */
+export const formatDateTime = (value) =>
+  value
+    ? new Date(value).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })
+    : '—'
+
+/** The first letters of up to two words of a name: "Rahim (Admin)" -> "RA" */
+export const initials = (name) =>
+  name
+    .split(/\s+/)
+    .map((word) => word.match(/\p{L}/u)?.[0] ?? '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()

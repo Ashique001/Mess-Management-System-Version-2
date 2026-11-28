@@ -1,5 +1,6 @@
 // One mess, as the super admin manages it.
 
+import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ROLE_NAMES } from '../../auth/roles.js'
@@ -197,8 +198,12 @@ export default function MessDetail() {
 
   return (
     <>
-      <Link to="/platform" className="text-sm font-semibold text-blue-700 hover:underline">
-        ← All messes
+      <Link
+        to="/platform"
+        className="flex items-center gap-1.5 self-start text-sm font-semibold text-blue-700 hover:underline"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        All messes
       </Link>
       <Loaded query={query}>
         {(mess) => <Details key={mess.id} mess={mess} setMess={query.setData} />}

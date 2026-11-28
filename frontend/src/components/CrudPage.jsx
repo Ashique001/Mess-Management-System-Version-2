@@ -10,6 +10,7 @@ import { Button, Card, Hint, PageHeader, SectionTitle } from './ui.jsx'
 
 export default function CrudPage({
   title,
+  icon,
   formTitle,
   listTitle,
   noun,
@@ -97,7 +98,7 @@ export default function CrudPage({
 
   return (
     <>
-      <PageHeader title={title} />
+      <PageHeader icon={icon} title={title} />
       <div
         ref={topRef}
         className="grid scroll-mt-19 grid-cols-[minmax(0,1fr)] items-start gap-4.5 wide:grid-cols-[330px_minmax(0,1fr)]"

@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react'
 import CrudPage from '../components/CrudPage.jsx'
 import { Field, InactiveTag, Input, Select, Tag } from '../components/ui.jsx'
 import { useApi } from '../hooks/useApi.js'
@@ -28,7 +29,8 @@ export default function Members() {
 
   return (
     <CrudPage
-      title="👥 MEMBER MANAGEMENT"
+      icon={Users}
+      title="MEMBER MANAGEMENT"
       formTitle="MEMBER DETAILS"
       listTitle="REGISTERED MEMBERS LIST"
       noun="member"

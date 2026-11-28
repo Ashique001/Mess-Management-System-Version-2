@@ -1,3 +1,4 @@
+import { Activity, LayoutDashboard, PiggyBank, ShoppingCart, Users, UtensilsCrossed, Zap } from 'lucide-react'
 import DataTable from '../components/DataTable.jsx'
 import { Loaded } from '../components/State.jsx'
 import { Card, PageHeader, StatCard, Tag } from '../components/ui.jsx'
@@ -45,34 +46,45 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title="📊 DASHBOARD" subtitle="All-time totals of the mess" />
+      <PageHeader icon={LayoutDashboard} title="DASHBOARD" subtitle="All-time totals of the mess" />
 
       <Loaded query={query}>
         {(summary) => (
           <>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5">
-              <StatCard label="👥 TOTAL MEMBERS" value={summary.activeMembers} />
+              <StatCard icon={Users} label="TOTAL MEMBERS" value={summary.activeMembers} />
               <StatCard
-                label="💰 TOTAL DEPOSIT"
+                icon={PiggyBank}
+                label="TOTAL DEPOSIT"
                 value={formatMoney(summary.totalDeposit)}
                 tone="green"
               />
               <StatCard
-                label="🛒 TOTAL EXPENSE"
+                icon={ShoppingCart}
+                label="TOTAL EXPENSE"
                 value={formatMoney(summary.totalExpense)}
                 tone="red"
               />
-              <StatCard label="🍲 TOTAL MEALS" value={summary.totalMeals} tone="amber" />
+              <StatCard
+                icon={UtensilsCrossed}
+                label="TOTAL MEALS"
+                value={summary.totalMeals}
+                tone="amber"
+              />
               <StatCard
                 className="col-span-2"
                 highlight
-                label="⚡ CURRENT MEAL RATE (EXPENSE ÷ MEALS)"
+                icon={Zap}
+                label="CURRENT MEAL RATE (EXPENSE ÷ MEALS)"
                 value={formatMoney(summary.rate)}
               />
             </div>
 
             <Card>
-              <h2 className="mb-3 text-[15px] font-bold">📋 RECENT ACTIVITIES (LIVE STREAM)</h2>
+              <h2 className="mb-3 flex items-center gap-2 text-[15px] font-bold">
+                <Activity className="size-4.5 text-blue-600" aria-hidden="true" />
+                RECENT ACTIVITIES (LIVE STREAM)
+              </h2>
               <ActivityList activities={summary.recentActivities} />
               <DataTable
                 className="max-sm:hidden"

@@ -1,6 +1,7 @@
 // Pop-up messages and the "Are you sure?" dialog, in place of the desktop
 // version's message boxes.
 
+import { X } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from './ui.jsx'
 
@@ -62,11 +63,11 @@ export function FeedbackProvider({ children }) {
             <span>{toast.message}</span>
             <button
               type="button"
-              className="text-xl leading-none"
+              className="mt-0.5"
               aria-label="Close message"
               onClick={() => setToast(null)}
             >
-              ×
+              <X className="size-4.5" aria-hidden="true" />
             </button>
           </div>
         )}

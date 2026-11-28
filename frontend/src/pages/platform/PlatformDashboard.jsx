@@ -1,5 +1,6 @@
 // The super admin's start page: totals, growth over time and the newest messes.
 
+import { Building2, CircleCheck, CirclePause, Hourglass, LayoutDashboard, UserCog, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import GrowthChart from '../../components/GrowthChart.jsx'
@@ -24,20 +25,22 @@ function Totals({ stats, growth }) {
   return (
     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3.5 wide:grid-cols-6">
       <StatCard
+        icon={Building2}
         label="TOTAL MESSES"
         value={messes.total}
         note={growth && thisMonth(growth.messes)}
       />
       <StatCard
+        icon={Users}
         label="ACTIVE MEMBERS"
         value={activeMembers}
         tone="blue"
         note={growth && thisMonth(growth.activeMembers)}
       />
-      <StatCard label="ACTIVE MESSES" value={messes.active} tone="green" />
-      <StatCard label="PENDING" value={messes.pending} tone="amber" />
-      <StatCard label="SUSPENDED" value={messes.suspended} tone="red" />
-      <StatCard label="ADMINS & MANAGERS" value={users} />
+      <StatCard icon={CircleCheck} label="ACTIVE MESSES" value={messes.active} tone="green" />
+      <StatCard icon={Hourglass} label="PENDING" value={messes.pending} tone="amber" />
+      <StatCard icon={CirclePause} label="SUSPENDED" value={messes.suspended} tone="red" />
+      <StatCard icon={UserCog} label="ADMINS & MANAGERS" value={users} />
     </div>
   )
 }
@@ -158,7 +161,7 @@ export default function PlatformDashboard() {
 
   return (
     <>
-      <PageHeader title="📊 DASHBOARD" subtitle="How your service is growing" />
+      <PageHeader icon={LayoutDashboard} title="DASHBOARD" subtitle="How your service is growing" />
 
       <Loaded query={stats}>
         {(totals) => <Totals stats={totals} growth={growth.data} />}

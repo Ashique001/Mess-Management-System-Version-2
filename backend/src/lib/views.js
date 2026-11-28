@@ -9,6 +9,7 @@ export const userView = (user) => ({
   role: user.role,
   active: user.active,
   lastLoginAt: user.lastLoginAt,
+  createdAt: user.createdAt,
 })
 
 export const messView = (mess) =>

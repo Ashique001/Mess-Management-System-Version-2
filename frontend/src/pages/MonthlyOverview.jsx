@@ -1,3 +1,4 @@
+import { CalendarDays, CalendarRange, ClipboardList, Zap } from 'lucide-react'
 import { useState } from 'react'
 import DailySheet from '../components/DailySheet.jsx'
 import DataTable from '../components/DataTable.jsx'
@@ -63,7 +64,7 @@ export default function MonthlyOverview() {
       aria-selected={tab === id}
       aria-controls="tab-panel"
       onClick={() => setTab(id)}
-      className={`relative z-1 min-h-11 rounded-t-lg border border-b-0 border-slate-200 px-3 py-2 text-sm font-semibold whitespace-nowrap sm:px-4 sm:text-base ${
+      className={`relative z-1 flex min-h-11 items-center gap-2 rounded-t-lg border border-b-0 border-slate-200 px-3 py-2 text-sm font-semibold whitespace-nowrap sm:px-4 sm:text-base ${
         tab === id ? 'bg-white text-blue-700' : 'bg-slate-100 text-slate-600'
       }`}
     >
@@ -74,7 +75,8 @@ export default function MonthlyOverview() {
   return (
     <>
       <PageHeader
-        title="📅 MONTHLY MEAL OVERVIEW & SHEET"
+        icon={CalendarDays}
+        title="MONTHLY MEAL OVERVIEW & SHEET"
         subtitle="Comprehensive monthly ledger, individual meal counts, and daily sheet matrix"
       />
 
@@ -85,10 +87,12 @@ export default function MonthlyOverview() {
           className="max-sm:flex-1"
           onClick={() => setRange({ from: monthStartIso(), to: monthEndIso() })}
         >
-          📅 This Month
+          <CalendarDays className="size-4" aria-hidden="true" />
+          This Month
         </Button>
-        <span className="text-[13px] text-emerald-700 max-sm:w-full sm:ml-auto">
-          ⚡ Auto-calculates on change
+        <span className="flex items-center gap-1.5 text-[13px] text-emerald-700 max-sm:w-full sm:ml-auto">
+          <Zap className="size-3.5" aria-hidden="true" />
+          Auto-calculates on change
         </span>
       </Card>
 
@@ -110,11 +114,18 @@ export default function MonthlyOverview() {
               </div>
 
               <div className="-mb-4.5 flex gap-1 overflow-x-auto" role="tablist">
-                {tabButton('summary', '📋 Member Meal Totals')}
+                {tabButton(
+                  'summary',
+                  <>
+                    <ClipboardList className="size-4" aria-hidden="true" />
+                    Member Meal Totals
+                  </>,
+                )}
                 {tabButton(
                   'sheet',
                   <>
-                    🗓️ Daily Sheet <span className="max-sm:hidden">(Member D &amp; N Matrix)</span>
+                    <CalendarRange className="size-4" aria-hidden="true" />
+                    Daily Sheet <span className="max-sm:hidden">(Member D &amp; N Matrix)</span>
                   </>,
                 )}
               </div>

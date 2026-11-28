@@ -1,5 +1,6 @@
 // The mess admin adds managers and controls their accounts.
 
+import { UserCog } from 'lucide-react'
 import { useState } from 'react'
 import { ROLE_NAMES } from '../../auth/roles.js'
 import { FormError } from '../../components/AuthShell.jsx'
@@ -123,7 +124,7 @@ export default function Team() {
 
   return (
     <>
-      <PageHeader title="🧑‍💼 TEAM" subtitle="Managers run the daily work of the mess" />
+      <PageHeader icon={UserCog} title="TEAM" subtitle="Managers run the daily work of the mess" />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4.5 wide:grid-cols-[330px_minmax(0,1fr)]">
         <AddManager onAdded={query.reload} />
         <Card>

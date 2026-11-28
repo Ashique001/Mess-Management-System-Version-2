@@ -1,3 +1,4 @@
+import { Save, UtensilsCrossed } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import DataTable from '../components/DataTable.jsx'
 import { useFeedback } from '../components/Feedback.jsx'
@@ -100,7 +101,7 @@ export default function Meals() {
 
   return (
     <>
-      <PageHeader title="🍲 DAILY MEAL REGISTER" />
+      <PageHeader icon={UtensilsCrossed} title="DAILY MEAL REGISTER" />
       <Card>
         <div className="mb-3.5 flex flex-wrap items-center gap-x-5 gap-y-2">
           <InlineField
@@ -137,7 +138,8 @@ export default function Meals() {
                     onClick={save}
                     disabled={saving || !rows.length}
                   >
-                    {saving ? 'Saving…' : '💾 Save Daily Entry'}
+                    <Save className="size-4" aria-hidden="true" />
+                    {saving ? 'Saving…' : 'Save Daily Entry'}
                   </Button>
                 </div>
               </>
