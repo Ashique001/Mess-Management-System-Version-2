@@ -29,6 +29,29 @@ describe('register', () => {
     expect(response.body.user.passwordHash).toBeUndefined()
   })
 
+  it('keeps the payment transaction ID for the super admin only', async () => {
+    const response = await api()
+      .post('/auth/register')
+      .send({ ...signup, transactionId: ' 9a7b6c5d4e ' })
+    expect(response.status).toBe(201)
+    expect(response.body.mess.transactionId).toBeUndefined()
+
+    const owner = api((await makeSuperAdmin()).token)
+    const list = await owner.get('/platform/messes?status=pending')
+    expect(list.body.items[0].transactionId).toBe('9A7B6C5D4E')
+    const detail = await owner.get(`/platform/messes/${list.body.items[0].id}`)
+    expect(detail.body.transactionId).toBe('9A7B6C5D4E')
+  })
+
+  it('rejects a transaction ID that cannot be one', async () => {
+    const response = await api()
+      .post('/auth/register')
+      .send({ ...signup, transactionId: 'abc 12' })
+    expect(response.status).toBe(400)
+    expect(response.body.error.message).toContain('transaction ID')
+    expect(await Mess.countDocuments()).toBe(0)
+  })
+
   it('approves at once when configured to', async () => {
     vi.stubEnv('SIGNUP_AUTO_APPROVE', 'true')
     const response = await api().post('/auth/register').send(signup)

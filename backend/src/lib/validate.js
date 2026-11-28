@@ -32,6 +32,17 @@ export const email = z
   .max(254, 'Email address is too long.')
   .pipe(z.email('Please enter a valid email address.'))
 
+/** A bKash or Nagad transaction ID. Empty for the free trial. */
+export const transactionId = z
+  .string({ error: 'Please enter a valid transaction ID.' })
+  .trim()
+  .toUpperCase()
+  .regex(
+    /^([A-Z0-9]{6,30})?$/,
+    'A transaction ID has 6 to 30 letters and numbers, without spaces.',
+  )
+  .default('')
+
 const OBJECT_ID = /^[a-f\d]{24}$/i
 
 export const isId = (value) => OBJECT_ID.test(value)

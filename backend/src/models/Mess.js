@@ -10,6 +10,9 @@ const messSchema = new mongoose.Schema(
     address: { type: String, default: '', trim: true, maxlength: 200 },
     phone: { type: String, default: '', trim: true, maxlength: 20 },
     status: { type: String, enum: MESS_STATUSES, default: 'pending', index: true },
+    // The bKash or Nagad transaction the mess gave when it registered. Only the
+    // super admin is shown it, and checks it by hand.
+    transactionId: { type: String, default: '', trim: true, maxlength: 30 },
     // How many active members the mess may have. Set by the super admin.
     memberLimit: { type: Number, default: DEFAULT_MEMBER_LIMIT, min: 1 },
   },
