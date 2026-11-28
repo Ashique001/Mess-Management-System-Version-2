@@ -20,9 +20,9 @@ function Aside() {
       <p className="font-display max-w-md text-4xl leading-[1.1] font-bold tracking-tight text-balance xl:text-5xl">
         Every meal counted, every taka accounted for
       </p>
-      <dl className="mt-10 max-w-md border-t border-white/15">
+      <dl className="mt-10 max-w-md space-y-3">
         {FORMULAS.map((item) => (
-          <div key={item.name} className="border-b border-white/15 py-4">
+          <div key={item.name} className="glass rounded-2xl px-5 py-4">
             <dt className="text-sm font-semibold text-glow">{item.name}</dt>
             <dd className="mt-0.5 text-lg text-indigo-50">{item.formula}</dd>
           </div>
@@ -60,18 +60,18 @@ export default function Login() {
         />
         <AuthButton disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</AuthButton>
       </form>
-      <p className="mt-6 text-center text-sm text-slate-500">
+      <p className="mt-6 text-center text-sm text-indigo-100/75 [@media(max-height:700px)]:mt-4">
         New mess?{' '}
         <Link to="/register" className={AUTH_LINK}>
           Register it here
         </Link>
       </p>
-      <p className="mt-6 border-t border-slate-200 pt-4 text-center text-[13px] text-slate-500">
+      <p className="mt-5 border-t border-white/15 pt-4 text-center text-[13px] text-indigo-100/70 [@media(max-height:700px)]:mt-3 [@media(max-height:700px)]:pt-3">
         Forgot your password? Ask your mess admin or the platform owner to set a new one.
       </p>
       {/* Only in development: the accounts of "npm run demo". */}
       {import.meta.env.DEV && (
-        <p className="mt-4 rounded-lg bg-mist px-3.5 py-2.5 text-[13px] text-slate-600">
+        <p className="mt-4 rounded-xl bg-white/10 px-3.5 py-2.5 text-[13px] text-indigo-100/80 [@media(max-height:700px)]:mt-3">
           Demo server: owner@demo.test, admin@demo.test or manager@demo.test with password
           demo-password.
         </p>

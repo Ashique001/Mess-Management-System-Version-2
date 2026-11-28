@@ -79,10 +79,7 @@ export default function Landing() {
             </li>
           ))}
         </ul>
-        <Credits
-          tone="dark"
-          className="border-t border-white/10 px-5 py-3 [@media(max-height:700px)]:py-2"
-        />
+        <Credits className="border-t border-white/10 px-5 py-3 [@media(max-height:700px)]:py-2" />
       </footer>
     </div>
   )
