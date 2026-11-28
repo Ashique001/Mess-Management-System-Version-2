@@ -1,4 +1,4 @@
-import { Menu } from 'lucide-react'
+import { LogOut, Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
@@ -8,12 +8,12 @@ import BrandMark from './BrandMark.jsx'
 import ProfileMenu from './ProfileMenu.jsx'
 
 const navClass = ({ isActive }) =>
-  `flex min-h-12 items-center gap-3.5 px-5 font-semibold [@media(max-height:640px)]:min-h-10 ${
+  `flex min-h-12 items-center gap-3.5 px-5 font-semibold [@media(max-height:640px)]:min-h-9 ${
     isActive ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-slate-800'
   }`
 
 export default function Layout() {
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
   const { pathname } = useLocation()
   // The path on which the menu was opened: moving elsewhere closes it.
   const [openOn, setOpenOn] = useState(null)
@@ -54,15 +54,18 @@ export default function Layout() {
         <ProfileMenu />
       </header>
 
-      {/* From tablets up the menu shows no scroll bar. On very short screens it
-          can still be scrolled, so that every item stays reachable. */}
       <aside
         id="sidebar"
-        className={`fixed top-16 bottom-0 left-0 z-20 w-60 overflow-y-auto bg-slate-900 transition-[translate,visibility] duration-200 md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden ${
+        className={`fixed top-16 bottom-0 left-0 z-20 flex w-60 flex-col bg-slate-900 transition-[translate,visibility] duration-200 ${
           menuOpen ? '' : 'max-nav:invisible max-nav:-translate-x-full'
         }`}
       >
-        <nav aria-label="Main" className="flex flex-col py-1.5">
+        {/* From tablets up no scroll bar is shown. On very short screens the
+            links can still be scrolled, and "Log out" stays in view. */}
+        <nav
+          aria-label="Main"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto py-1.5 md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden"
+        >
           {navigationFor(user.role).map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={navClass} onClick={closeMenu}>
               <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -70,6 +73,14 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+        <button
+          type="button"
+          className="flex min-h-12 shrink-0 items-center gap-3.5 border-t border-slate-800 px-5 font-semibold text-red-300 hover:bg-slate-800"
+          onClick={logout}
+        >
+          <LogOut className="size-5 shrink-0" aria-hidden="true" />
+          Log out
+        </button>
       </aside>
       {menuOpen && (
         <div
