@@ -23,8 +23,8 @@ function Aside() {
       <dl className="mt-10 max-w-md border-t border-white/15">
         {FORMULAS.map((item) => (
           <div key={item.name} className="border-b border-white/15 py-4">
-            <dt className="text-sm font-semibold text-turmeric">{item.name}</dt>
-            <dd className="mt-0.5 text-lg text-emerald-50">{item.formula}</dd>
+            <dt className="text-sm font-semibold text-glow">{item.name}</dt>
+            <dd className="mt-0.5 text-lg text-indigo-50">{item.formula}</dd>
           </div>
         ))}
       </dl>

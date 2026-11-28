@@ -2,13 +2,14 @@
 // "waiting for approval" notice.
 
 import { Link } from 'react-router'
+import { APP_NAME } from '../lib/brand.js'
 import { Card } from './ui.jsx'
 
 export default function AuthShell({ title, subtitle, width = 'max-w-md', children }) {
   return (
     <div className="flex min-h-screen flex-col items-center gap-5 bg-slate-900 px-4 py-10">
       <Link to="/" className="text-center text-lg font-bold text-white sm:text-xl">
-        🍽️ MESS MEAL MANAGEMENT
+        🍽️ {APP_NAME}
       </Link>
       <Card as="main" padding="p-5 sm:p-7" className={`w-full ${width}`}>
         <h1 className="text-xl font-bold">{title}</h1>

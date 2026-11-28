@@ -1,7 +1,9 @@
 // The public front page. It fills the height of the screen.
 
 import { Link } from 'react-router'
+import Backdrop from '../components/public/Backdrop.jsx'
 import Brand from '../components/public/Brand.jsx'
+import Credits from '../components/public/Credits.jsx'
 import ExampleSheet from '../components/public/ExampleSheet.jsx'
 
 const FEATURES = [
@@ -24,13 +26,14 @@ const FEATURES = [
 ]
 
 const BUTTON =
-  'inline-flex items-center justify-center rounded-lg font-semibold whitespace-nowrap transition-colors focus-visible:outline-turmeric'
-const PRIMARY = `${BUTTON} bg-turmeric text-ink hover:bg-amber-300`
-const SECONDARY = `${BUTTON} border border-white/25 text-white hover:bg-white/10`
+  'inline-flex items-center justify-center rounded-lg font-semibold whitespace-nowrap transition-colors focus-visible:outline-glow'
+const PRIMARY = `${BUTTON} bg-linear-to-r from-blue-600 to-violet-600 text-white shadow-lg shadow-violet-900/60 hover:brightness-110`
+const SECONDARY = `${BUTTON} border border-white/25 bg-white/5 text-white backdrop-blur hover:bg-white/15`
 
 export default function Landing() {
   return (
-    <div className="flex min-h-dvh flex-col bg-pine text-white">
+    <div className="relative isolate flex min-h-dvh flex-col text-white">
+      <Backdrop />
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8 sm:py-5">
         <Brand />
         <nav aria-label="Account" className="flex gap-2">
@@ -48,7 +51,7 @@ export default function Landing() {
           <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl xl:text-6xl">
             Run your mess without the notebook
           </h1>
-          <p className="mt-5 max-w-md text-lg text-emerald-100/85 max-lg:mx-auto">
+          <p className="mt-5 max-w-md text-lg text-indigo-100/85 max-lg:mx-auto">
             Track meals, market expenses and member deposits, and get the final settlement
             automatically.
           </p>
@@ -67,15 +70,19 @@ export default function Landing() {
         </div>
       </main>
 
-      <footer className="border-t border-white/15">
+      <footer className="border-t border-white/15 bg-night/25">
         <ul className="mx-auto grid max-w-6xl gap-x-8 gap-y-5 px-5 py-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 [@media(max-height:700px)]:py-4">
           {FEATURES.map((feature) => (
             <li key={feature.title}>
               <h2 className="font-display font-bold">{feature.title}</h2>
-              <p className="mt-1 text-sm text-emerald-100/75">{feature.text}</p>
+              <p className="mt-1 text-sm text-indigo-100/75">{feature.text}</p>
             </li>
           ))}
         </ul>
+        <Credits
+          tone="dark"
+          className="border-t border-white/10 px-5 py-3 [@media(max-height:700px)]:py-2"
+        />
       </footer>
     </div>
   )

@@ -35,14 +35,14 @@ function Aside() {
         {STEPS.map((step, index) => (
           <li key={step.title} className="flex gap-4">
             <span
-              className="font-display flex size-9 shrink-0 items-center justify-center rounded-full border border-turmeric/60 font-bold text-turmeric"
+              className="font-display flex size-9 shrink-0 items-center justify-center rounded-full border border-glow/60 font-bold text-glow"
               aria-hidden="true"
             >
               {index + 1}
             </span>
             <div>
               <p className="text-lg font-semibold">{step.title}</p>
-              <p className="text-sm text-emerald-100/75">{step.text}</p>
+              <p className="text-sm text-indigo-100/75">{step.text}</p>
             </div>
           </li>
         ))}
