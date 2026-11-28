@@ -1,16 +1,19 @@
+import { Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
-import { navigationFor, ROLE_NAMES } from '../auth/roles.js'
+import { navigationFor } from '../auth/roles.js'
 import { APP_NAME } from '../lib/brand.js'
+import BrandMark from './BrandMark.jsx'
+import ProfileMenu from './ProfileMenu.jsx'
 
 const navClass = ({ isActive }) =>
-  `flex min-h-12 items-center gap-3.5 px-5 font-semibold ${
+  `flex min-h-12 items-center gap-3.5 px-5 font-semibold [@media(max-height:640px)]:min-h-10 ${
     isActive ? 'bg-blue-600 text-white' : 'text-slate-200 hover:bg-slate-800'
   }`
 
 export default function Layout() {
-  const { user, mess, logout } = useAuth()
+  const { user } = useAuth()
   const { pathname } = useLocation()
   // The path on which the menu was opened: moving elsewhere closes it.
   const [openOn, setOpenOn] = useState(null)
@@ -33,48 +36,40 @@ export default function Layout() {
       <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-800 bg-slate-900 px-3 nav:gap-4 nav:px-5">
         <button
           type="button"
-          className="size-10 flex-none rounded-lg bg-slate-800 text-xl text-white nav:hidden"
+          className="flex size-10 flex-none items-center justify-center rounded-lg bg-slate-800 text-white nav:hidden"
           aria-label="Open menu"
           aria-expanded={menuOpen}
           aria-controls="sidebar"
           onClick={() => setOpenOn(menuOpen ? null : pathname)}
         >
-          ☰
+          <Menu className="size-5" aria-hidden="true" />
         </button>
-        <Link to="/" className="truncate text-[15px] font-bold text-white sm:text-lg nav:text-xl">
-          🍽️ {APP_NAME}
+        <Link
+          to="/"
+          className="flex min-w-0 items-center gap-2.5 text-[15px] font-bold text-white sm:text-lg nav:text-xl"
+        >
+          <BrandMark />
+          <span className="truncate max-[26rem]:sr-only">{APP_NAME}</span>
         </Link>
-        <span className="ml-auto truncate text-sm text-slate-400 max-sm:hidden">{user.name}</span>
+        <ProfileMenu />
       </header>
 
+      {/* From tablets up the menu shows no scroll bar. On very short screens it
+          can still be scrolled, so that every item stays reachable. */}
       <aside
         id="sidebar"
-        className={`fixed top-16 bottom-0 left-0 z-20 flex w-60 flex-col overflow-y-auto bg-slate-900 transition-[translate,visibility] duration-200 ${
+        className={`fixed top-16 bottom-0 left-0 z-20 w-60 overflow-y-auto bg-slate-900 transition-[translate,visibility] duration-200 md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden ${
           menuOpen ? '' : 'max-nav:invisible max-nav:-translate-x-full'
         }`}
       >
-        <div className="flex flex-col bg-slate-800 px-5 py-3.5 text-white">
-          <strong className="wrap-anywhere">{mess ? `🏠 ${mess.name}` : '🛡️ Platform'}</strong>
-          <span className="text-[13px] text-slate-400">{ROLE_NAMES[user.role]}</span>
-        </div>
         <nav aria-label="Main" className="flex flex-col py-1.5">
-          {navigationFor(user.role).map((item) => (
-            <NavLink key={item.to} to={item.to} className={navClass} onClick={closeMenu}>
-              <span aria-hidden="true">{item.icon}</span>
-              {item.label}
+          {navigationFor(user.role).map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} className={navClass} onClick={closeMenu}>
+              <Icon className="size-5 shrink-0" aria-hidden="true" />
+              {label}
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto flex flex-col items-start gap-2 bg-slate-800 px-5 py-3.5 text-xs text-slate-400">
-          <span className="wrap-anywhere">{user.email}</span>
-          <button
-            type="button"
-            className="rounded-md border border-slate-600 px-3 py-1 text-slate-200"
-            onClick={logout}
-          >
-            Log out
-          </button>
-        </div>
       </aside>
       {menuOpen && (
         <div

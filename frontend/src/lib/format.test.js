@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { dayCount, formatDate, formatMoney, isValidDate, monthEndIso } from './format.js'
+import {
+  dayCount,
+  formatDate,
+  formatMoney,
+  initials,
+  isValidDate,
+  monthEndIso,
+} from './format.js'
 
 describe('format', () => {
   it('accepts only real dates', () => {
@@ -22,5 +29,13 @@ describe('format', () => {
     expect(formatDate('2026-11-05')).toBe('05-11-2026')
     expect(formatMoney(1234.5)).toBe('৳ 1,234.50')
     expect(formatMoney(-0.001)).toBe('৳ 0.00')
+  })
+})
+
+describe('initials', () => {
+  it('takes up to two first letters', () => {
+    expect(initials('Platform Owner')).toBe('PO')
+    expect(initials('Rahim (Admin)')).toBe('RA')
+    expect(initials('karim')).toBe('K')
   })
 })

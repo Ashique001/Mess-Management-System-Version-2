@@ -1,5 +1,6 @@
 // Shown instead of the app while a mess is not active.
 
+import { Ban, Hourglass } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '../../auth/AuthContext.jsx'
 import AuthShell from '../../components/AuthShell.jsx'
@@ -7,11 +8,13 @@ import { Button } from '../../components/ui.jsx'
 
 const MESSAGES = {
   pending: {
-    title: '⏳ Waiting for approval',
+    icon: Hourglass,
+    title: 'Waiting for approval',
     text: 'has been registered. The platform owner has to approve it before you can use it.',
   },
   suspended: {
-    title: '⛔ Mess suspended',
+    icon: Ban,
+    title: 'Mess suspended',
     text: 'has been suspended. Your records are kept. Please contact the platform owner.',
   },
 }
@@ -19,7 +22,7 @@ const MESSAGES = {
 export default function MessStatus() {
   const { mess, refresh, logout } = useAuth()
   const [checking, setChecking] = useState(false)
-  const { title, text } = MESSAGES[mess.status] ?? MESSAGES.suspended
+  const { icon: Icon, title, text } = MESSAGES[mess.status] ?? MESSAGES.suspended
 
   const check = async () => {
     setChecking(true)
@@ -28,7 +31,14 @@ export default function MessStatus() {
   }
 
   return (
-    <AuthShell title={title}>
+    <AuthShell
+      title={
+        <span className="flex items-center gap-2">
+          <Icon className="size-5 shrink-0" aria-hidden="true" />
+          {title}
+        </span>
+      }
+    >
       <p>
         <strong>{mess.name}</strong> {text}
       </p>

@@ -1,6 +1,20 @@
 // What each role sees. The server enforces the permissions; this only decides
 // what to show.
 
+import {
+  Building2,
+  CalendarDays,
+  ChartColumn,
+  CircleUser,
+  LayoutDashboard,
+  Settings,
+  ShoppingCart,
+  UserCog,
+  Users,
+  UtensilsCrossed,
+  Wallet,
+} from 'lucide-react'
+
 export const ROLE_NAMES = {
   superadmin: 'Super admin',
   admin: 'Mess admin',
@@ -8,26 +22,26 @@ export const ROLE_NAMES = {
 }
 
 const MESS_PAGES = [
-  { to: '/dashboard', icon: '📊', label: 'Dashboard' },
-  { to: '/members', icon: '👥', label: 'Members' },
-  { to: '/deposits', icon: '💳', label: 'Deposits' },
-  { to: '/market', icon: '🛒', label: 'Market' },
-  { to: '/meals', icon: '🍲', label: 'Meals' },
-  { to: '/monthly', icon: '📅', label: 'Monthly Overview' },
-  { to: '/reports', icon: '📈', label: 'Reports' },
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/members', icon: Users, label: 'Members' },
+  { to: '/deposits', icon: Wallet, label: 'Deposits' },
+  { to: '/market', icon: ShoppingCart, label: 'Market' },
+  { to: '/meals', icon: UtensilsCrossed, label: 'Meals' },
+  { to: '/monthly', icon: CalendarDays, label: 'Monthly Overview' },
+  { to: '/reports', icon: ChartColumn, label: 'Reports' },
 ]
 
 const ADMIN_PAGES = [
-  { to: '/team', icon: '🧑‍💼', label: 'Team' },
-  { to: '/settings', icon: '⚙️', label: 'Settings' },
+  { to: '/team', icon: UserCog, label: 'Team' },
+  { to: '/settings', icon: Settings, label: 'Settings' },
 ]
 
 const PLATFORM_PAGES = [
-  { to: '/dashboard', icon: '📊', label: 'Dashboard' },
-  { to: '/platform', icon: '🛡️', label: 'Messes' },
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/platform', icon: Building2, label: 'Messes' },
 ]
 
-const ACCOUNT = { to: '/account', icon: '🔑', label: 'My Account' }
+const ACCOUNT = { to: '/account', icon: CircleUser, label: 'My Account' }
 
 const NAVIGATION = {
   superadmin: [...PLATFORM_PAGES, ACCOUNT],

@@ -1,3 +1,4 @@
+import { Settings as SettingsIcon } from 'lucide-react'
 import { useAuth } from '../../auth/AuthContext.jsx'
 import { FormError } from '../../components/AuthShell.jsx'
 import { useFeedback } from '../../components/Feedback.jsx'
@@ -17,7 +18,7 @@ export default function Settings() {
 
   return (
     <>
-      <PageHeader title="⚙️ MESS SETTINGS" />
+      <PageHeader icon={SettingsIcon} title="MESS SETTINGS" />
       <Card as="form" onSubmit={submit} noValidate className="max-w-lg">
         <SectionTitle>MESS DETAILS</SectionTitle>
         <FormError>{error}</FormError>

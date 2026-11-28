@@ -1,3 +1,4 @@
+import { Calculator, ChartColumn } from 'lucide-react'
 import { useState } from 'react'
 import DataTable from '../components/DataTable.jsx'
 import { useFeedback } from '../components/Feedback.jsx'
@@ -71,7 +72,7 @@ export default function Reports() {
 
   return (
     <>
-      <PageHeader title="📈 MEAL SETTLEMENT & AUDIT REPORT" />
+      <PageHeader icon={ChartColumn} title="MEAL SETTLEMENT & AUDIT REPORT" />
 
       <Card
         as="form"
@@ -82,7 +83,8 @@ export default function Reports() {
         <span className="text-[13px] font-bold text-slate-500 max-sm:w-full">PERIOD FILTER:</span>
         <DateRange from={range.from} to={range.to} onChange={setRange} />
         <Button type="submit" className="max-sm:flex-1" disabled={query.loading}>
-          {query.loading ? 'Calculating…' : '⚡ Calculate'}
+          <Calculator className="size-4" aria-hidden="true" />
+          {query.loading ? 'Calculating…' : 'Calculate'}
         </Button>
       </Card>
 

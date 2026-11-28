@@ -24,7 +24,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`rounded-md border border-transparent font-semibold hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 ${SIZES[size]} ${BUTTONS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-md border border-transparent font-semibold hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 ${SIZES[size]} ${BUTTONS[variant]} ${className}`}
       {...props}
     />
   )
@@ -39,10 +39,15 @@ export function Card({ as: Tag = 'section', padding = 'p-3.5 sm:p-4.5', classNam
   )
 }
 
-export function PageHeader({ title, subtitle }) {
+export function PageHeader({ title, subtitle, icon: Icon, centered = false }) {
   return (
-    <header>
-      <h1 className="text-lg font-bold sm:text-2xl">{title}</h1>
+    <header className={centered ? 'text-center' : undefined}>
+      <h1
+        className={`flex items-center gap-2.5 text-lg font-bold sm:text-2xl ${centered ? 'justify-center' : ''}`}
+      >
+        {Icon && <Icon className="size-6 shrink-0 text-blue-600 sm:size-7" aria-hidden="true" />}
+        {title}
+      </h1>
       {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
     </header>
   )
@@ -121,6 +126,7 @@ export function StatCard({
   label,
   value,
   note,
+  icon: Icon,
   tone = 'dark',
   highlight = false,
   className = '',
@@ -128,8 +134,11 @@ export function StatCard({
   const surface = highlight ? 'border-blue-600 bg-blue-600' : 'border-slate-200 bg-white'
   return (
     <div className={`min-w-0 rounded-xl border p-3.5 sm:p-4.5 ${surface} ${className}`}>
-      <div className={`text-[13px] font-bold ${highlight ? 'text-blue-100' : 'text-slate-500'}`}>
+      <div
+        className={`flex items-start justify-between gap-2 text-[13px] font-bold ${highlight ? 'text-blue-100' : 'text-slate-500'}`}
+      >
         {label}
+        {Icon && <Icon className="size-4.5 shrink-0" aria-hidden="true" />}
       </div>
       <div
         className={`text-xl font-bold wrap-anywhere sm:text-[26px] ${highlight ? 'text-white' : TONES[tone]}`}

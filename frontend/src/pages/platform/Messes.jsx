@@ -1,5 +1,6 @@
 // Every mess on the platform, with search, filter, approval and adding.
 
+import { Building2, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import DataTable from '../../components/DataTable.jsx'
@@ -91,7 +92,7 @@ export default function Messes() {
 
   return (
     <>
-      <PageHeader title="🛡️ MESSES" subtitle="All messes that use your service" />
+      <PageHeader icon={Building2} title="MESSES" subtitle="All messes that use your service" />
 
       {adding && (
         <NewMess
@@ -137,7 +138,8 @@ export default function Messes() {
           </Select>
           {!adding && (
             <Button className="sm:ml-auto" onClick={() => setAdding(true)}>
-              ＋ New mess
+              <Plus className="size-4" aria-hidden="true" />
+              New mess
             </Button>
           )}
         </form>

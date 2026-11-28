@@ -1,3 +1,4 @@
+import { Wallet } from 'lucide-react'
 import CrudPage from '../components/CrudPage.jsx'
 import { ErrorState } from '../components/State.jsx'
 import { Field, Input, Select } from '../components/ui.jsx'
@@ -27,7 +28,8 @@ export default function Deposits() {
     <>
       {members.error && <ErrorState error={members.error} onRetry={members.reload} />}
       <CrudPage
-        title="💳 MEMBER DEPOSIT MANAGEMENT"
+        icon={Wallet}
+        title="MEMBER DEPOSIT MANAGEMENT"
         formTitle="NEW DEPOSIT ENTRY"
         listTitle="DEPOSIT TRANSACTION HISTORY"
         noun="deposit"
