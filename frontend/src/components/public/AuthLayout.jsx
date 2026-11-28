@@ -1,33 +1,34 @@
 // The full-height frame of the login and registration pages: a short
 // explanation on the left (wide screens only) and the form on a glass card on
-// the right, both over the same background.
+// the right, between the same top bar and footer line as the front page.
 
 import Backdrop from './Backdrop.jsx'
-import Brand from './Brand.jsx'
 import Credits from './Credits.jsx'
+import PublicHeader from './PublicHeader.jsx'
+import { PAGE } from './styles.js'
 
 export default function AuthLayout({ title, subtitle, aside, width = 'max-w-sm', children }) {
   return (
-    <div className="relative isolate flex min-h-dvh flex-col text-white lg:grid lg:grid-cols-[5fr_7fr]">
+    <div className="public-page relative isolate flex min-h-dvh flex-col text-white">
       <Backdrop />
+      <PublicHeader />
 
-      <aside className="flex flex-col px-5 py-4 lg:py-9 lg:pr-8 lg:pl-12 xl:pl-20">
-        <Brand className="self-center lg:self-start" />
-        <div className="my-auto hidden py-8 lg:block">{aside}</div>
-      </aside>
+      <main
+        className={`${PAGE} grid flex-1 content-center items-center gap-14 py-4 lg:grid-cols-[5fr_7fr] [@media(max-height:700px)]:py-1`}
+      >
+        <div className="hidden lg:block">{aside}</div>
 
-      <main className="flex flex-1 flex-col items-center px-4 pt-2 pb-5 sm:px-8 lg:py-6 [@media(max-height:700px)]:py-3">
-        {/* "my-auto" centres the form and still lets a tall one scroll. The dark
-            colour scheme also keeps the browser's autofill readable. */}
+        {/* The dark colour scheme keeps the browser's autofill readable. */}
         <div
-          className={`glass my-auto w-full rounded-3xl p-5 [color-scheme:dark] sm:px-9 sm:py-7 [@media(max-height:700px)]:py-4 ${width}`}
+          className={`glass w-full justify-self-center rounded-3xl p-5 [color-scheme:dark] sm:px-9 sm:py-7 lg:justify-self-end [@media(max-height:700px)]:py-4 ${width}`}
         >
           <h1 className="font-display text-3xl font-bold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-1.5 text-indigo-100/75">{subtitle}</p>}
           <div className="mt-5 [@media(max-height:700px)]:mt-3">{children}</div>
         </div>
-        <Credits className="mt-4 [@media(max-height:700px)]:mt-2" />
       </main>
+
+      <Credits className="border-t border-white/10 px-5 py-3 [@media(max-height:700px)]:py-2" />
     </div>
   )
 }

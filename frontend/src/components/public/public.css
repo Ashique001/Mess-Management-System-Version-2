@@ -1,5 +1,13 @@
 /* Effects of the public pages that are clearer as CSS than as utility classes. */
 
+/* A dark page and scrollbar. The scrollbar's space is always kept, so nothing
+   moves sideways between a page that scrolls and one that does not. */
+html:has(.public-page) {
+  background-color: #070a1f;
+  scrollbar-color: #3b4081 #070a1f;
+  scrollbar-gutter: stable;
+}
+
 .scene {
   position: absolute;
   inset: 0;
