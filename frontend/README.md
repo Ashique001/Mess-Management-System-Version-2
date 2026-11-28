@@ -1,4 +1,4 @@
-# Mess Meal Management — Website
+# MessTract 2.0 — Website
 
 React app (Vite and Tailwind CSS) that talks to the API in `../backend`.
 

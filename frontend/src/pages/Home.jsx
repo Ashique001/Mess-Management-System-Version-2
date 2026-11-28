@@ -30,7 +30,7 @@ export default function Home() {
           ✨ FAST &amp; ACCURATE MESS UI
         </span>
         <h1 className="mt-2.5 mb-1.5 text-2xl leading-tight font-bold sm:text-3xl">
-          Welcome to Mess Meal Management
+          Welcome to MessTract 2.0
         </h1>
         <p className="max-w-[70ch] text-slate-500">
           Track daily lunch &amp; dinner, record grocery bazar expenses, handle member deposits,

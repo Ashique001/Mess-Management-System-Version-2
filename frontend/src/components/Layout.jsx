@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { navigationFor, ROLE_NAMES } from '../auth/roles.js'
+import { APP_NAME } from '../lib/brand.js'
 
 const navClass = ({ isActive }) =>
   `flex min-h-12 items-center gap-3.5 px-5 font-semibold ${
@@ -41,7 +42,7 @@ export default function Layout() {
           ☰
         </button>
         <Link to="/" className="truncate text-[15px] font-bold text-white sm:text-lg nav:text-xl">
-          🍽️ MESS MEAL MANAGEMENT
+          🍽️ {APP_NAME}
         </Link>
         <span className="ml-auto truncate text-sm text-slate-400 max-sm:hidden">{user.name}</span>
       </header>

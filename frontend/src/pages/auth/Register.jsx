@@ -31,18 +31,18 @@ function Aside() {
       <p className="font-display max-w-md text-4xl leading-[1.1] font-bold tracking-tight text-balance xl:text-5xl">
         Your mess, ready in three steps
       </p>
-      <ol className="mt-10 max-w-md space-y-6">
+      <ol className="mt-10 max-w-md space-y-3">
         {STEPS.map((step, index) => (
-          <li key={step.title} className="flex gap-4">
+          <li key={step.title} className="glass flex items-center gap-4 rounded-2xl px-5 py-4">
             <span
-              className="font-display flex size-9 shrink-0 items-center justify-center rounded-full border border-turmeric/60 font-bold text-turmeric"
+              className="font-display flex size-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-violet-600 font-bold shadow-lg shadow-violet-900/50"
               aria-hidden="true"
             >
               {index + 1}
             </span>
             <div>
               <p className="text-lg font-semibold">{step.title}</p>
-              <p className="text-sm text-emerald-100/75">{step.text}</p>
+              <p className="text-sm text-indigo-100/75">{step.text}</p>
             </div>
           </li>
         ))}
@@ -111,7 +111,7 @@ export default function Register() {
         </div>
         <AuthButton disabled={busy}>{busy ? 'Registering…' : 'Register mess'}</AuthButton>
       </form>
-      <p className="mt-5 text-center text-sm text-slate-500 [@media(max-height:700px)]:mt-3">
+      <p className="mt-5 text-center text-sm text-indigo-100/75 [@media(max-height:780px)]:mt-3">
         Already registered?{' '}
         <Link to="/login" className={AUTH_LINK}>
           Log in

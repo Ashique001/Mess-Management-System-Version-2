@@ -32,7 +32,7 @@ export default function ExampleSheet() {
 
   return (
     <figure className="w-full max-w-lg">
-      <div className="overflow-hidden rounded-2xl bg-white text-ink shadow-2xl shadow-black/30">
+      <div className="tilt overflow-hidden rounded-2xl bg-white text-ink shadow-[0_40px_80px_-20px_rgb(0_0_0/0.6),0_0_60px_-10px_rgb(124_58_237/0.55)]">
         <div className="flex items-baseline justify-between gap-3 px-5 pt-4 pb-3 sm:px-6">
           <h2 className="font-display text-lg font-bold">Today’s meals</h2>
           <span className="text-sm text-slate-500">Example mess</span>
@@ -51,14 +51,14 @@ export default function ExampleSheet() {
             return (
               <li
                 key={member.name}
-                className={`${COLUMNS} border-b border-slate-100 px-5 py-2 sm:px-6 [@media(max-height:700px)]:py-1`}
+                className={`${COLUMNS} border-b border-slate-100 px-5 py-2 sm:px-6 [@media(max-height:780px)]:py-1`}
               >
                 <span className="truncate font-semibold">{member.name}</span>
                 {MEALS.map((meal) => (
                   <label key={meal} className="flex cursor-pointer justify-center py-1">
                     <input
                       type="checkbox"
-                      className="size-5 accent-leaf"
+                      className="size-5 accent-brand"
                       aria-label={`${member.name}, ${meal}`}
                       checked={member[meal]}
                       onChange={() => toggle(member.name, meal)}
@@ -66,7 +66,7 @@ export default function ExampleSheet() {
                   </label>
                 ))}
                 <span
-                  className={`text-right text-sm font-semibold tabular-nums ${balance < 0 ? 'text-red-600' : 'text-leaf'}`}
+                  className={`text-right text-sm font-semibold tabular-nums ${balance < 0 ? 'text-red-600' : 'text-emerald-600'}`}
                 >
                   {formatMoney(balance)}
                 </span>
@@ -81,7 +81,7 @@ export default function ExampleSheet() {
           <Total label="Meal rate" value={formatMoney(rate)} strong />
         </dl>
       </div>
-      <figcaption className="mt-3 text-center text-sm text-emerald-100/80">
+      <figcaption className="mt-3 text-center text-sm text-indigo-100/80">
         Tick or untick a meal and watch the balances change.
       </figcaption>
     </figure>
@@ -93,7 +93,7 @@ function Total({ label, value, strong = false }) {
     <div className={strong ? 'text-right' : ''}>
       <dt className="text-[13px] text-slate-500">{label}</dt>
       <dd
-        className={`font-display text-lg font-bold tabular-nums sm:text-xl ${strong ? 'text-leaf' : ''}`}
+        className={`font-display text-lg font-bold tabular-nums sm:text-xl ${strong ? 'text-brand' : ''}`}
       >
         {value}
       </dd>
