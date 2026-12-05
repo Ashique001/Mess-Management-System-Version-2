@@ -23,7 +23,7 @@ export default function MonthPicker({ value, near = value, onChange, className =
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       <Button
         variant="soft"
-        className={value === currentMonth() ? 'border-blue-600!' : ''}
+        className="border-blue-600!"
         aria-pressed={value === currentMonth()}
         onClick={() => onChange(currentMonth())}
       >
@@ -32,6 +32,7 @@ export default function MonthPicker({ value, near = value, onChange, className =
       <div className="flex items-center gap-2 max-sm:w-full">
         <Button
           variant="plain"
+          className="border-slate-300!"
           aria-label="Previous month"
           disabled={from <= FIRST_MONTH}
           onClick={() => step(-1)}
@@ -57,6 +58,7 @@ export default function MonthPicker({ value, near = value, onChange, className =
         </Select>
         <Button
           variant="plain"
+          className="border-slate-300!"
           aria-label="Next month"
           disabled={from >= LAST_MONTH}
           onClick={() => step(1)}
