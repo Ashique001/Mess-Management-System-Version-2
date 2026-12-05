@@ -3,8 +3,8 @@ import mongoose from 'mongoose'
 const { ObjectId } = mongoose.Schema.Types
 
 /**
- * One member's meals on one day. Days without a meal have no document, which
- * keeps the database small.
+ * One member's meals on one day, with the guests they are paying for. Days
+ * without a meal have no document, which keeps the database small.
  */
 const mealDaySchema = new mongoose.Schema(
   {
@@ -13,6 +13,9 @@ const mealDaySchema = new mongoose.Schema(
     date: { type: String, required: true },
     lunch: { type: Boolean, default: false },
     dinner: { type: Boolean, default: false },
+    guestLunch: { type: Number, default: 0, min: 0 },
+    guestDinner: { type: Number, default: 0, min: 0 },
+    guestNote: { type: String, default: '', trim: true, maxlength: 200 },
   },
   { versionKey: false },
 )

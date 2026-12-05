@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { badRequest } from '../lib/errors.js'
-import { date, id, validate } from '../lib/validate.js'
+import { date, id, optionalText, validate } from '../lib/validate.js'
 import { memberView } from '../lib/views.js'
 import { MealDay } from '../models/MealDay.js'
 import { Member } from '../models/Member.js'
@@ -10,12 +10,28 @@ const dateParams = z.object({ date })
 
 const checkbox = z.boolean({ error: 'Meals must be ticked or not ticked.' })
 
+const MAX_GUESTS = 50
+const BAD_GUESTS = `Guest meals must be a whole number from 0 to ${MAX_GUESTS}.`
+
+const guests = z
+  .number({ error: BAD_GUESTS })
+  .int(BAD_GUESTS)
+  .min(0, BAD_GUESTS)
+  .max(MAX_GUESTS, BAD_GUESTS)
+  .default(0)
+
+const entry = z.object({
+  memberId: id('Member not found.'),
+  lunch: checkbox,
+  dinner: checkbox,
+  guestLunch: guests,
+  guestDinner: guests,
+  guestNote: optionalText('guest note', 200),
+})
+
 const daySchema = z.object({
   entries: z
-    .array(
-      z.object({ memberId: id('Member not found.'), lunch: checkbox, dinner: checkbox }),
-      { error: 'There are no meals to save.' },
-    )
+    .array(entry, { error: 'There are no meals to save.' })
     .min(1, 'There are no meals to save.')
     .max(1000, 'Too many members in one request.')
     .refine(
@@ -41,6 +57,9 @@ async function readDay(messId, day) {
           ...memberView(m),
           lunch: Boolean(meal?.lunch),
           dinner: Boolean(meal?.dinner),
+          guestLunch: meal?.guestLunch ?? 0,
+          guestDinner: meal?.guestDinner ?? 0,
+          guestNote: meal?.guestNote ?? '',
         }
       }),
   }
@@ -64,10 +83,13 @@ mealsRouter.put('/:date', async (req, res) => {
   if (known !== ids.length) throw badRequest('Member not found.')
 
   await MealDay.bulkWrite(
-    entries.map(({ memberId, lunch, dinner }) => {
+    entries.map(({ memberId, ...meals }) => {
       const filter = { messId, date: day, memberId }
-      return lunch || dinner
-        ? { updateOne: { filter, update: { $set: { lunch, dinner } }, upsert: true } }
+      const hasGuests = meals.guestLunch + meals.guestDinner > 0
+      // A note belongs to guests, so it goes when they do.
+      if (!hasGuests) meals.guestNote = ''
+      return meals.lunch || meals.dinner || hasGuests
+        ? { updateOne: { filter, update: { $set: meals }, upsert: true } }
         : { deleteOne: { filter } }
     }),
   )
