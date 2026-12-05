@@ -141,7 +141,8 @@ export default function CrudPage({
           <Loaded query={query}>
             {({ items }) => (
               <DataTable
-                className="max-h-[70vh] min-h-56 wide:max-h-[calc(100vh-290px)]"
+                // A totals row sits right under the last record.
+                className={`max-h-[70vh] wide:max-h-[calc(100vh-290px)] ${footer ? '' : 'min-h-56'}`}
                 columns={columns}
                 rows={arrange(items)}
                 footer={footer?.(items)}
