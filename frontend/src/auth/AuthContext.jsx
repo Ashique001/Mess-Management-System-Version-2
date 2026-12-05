@@ -2,21 +2,37 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { api, setSessionListener } from '../lib/api.js'
+import { recordActivity, sessionExpired } from '../lib/session.js'
 import { getToken, setToken, TOKEN_KEY } from '../lib/token.js'
+import { useSessionTimeout } from './useSessionTimeout.js'
 
 const AuthContext = createContext(null)
 
 const GUEST = { status: 'guest', user: null, mess: null }
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(() =>
-    getToken() ? { ...GUEST, status: 'loading' } : GUEST,
-  )
+  const [session, setSession] = useState(() => {
+    const token = getToken()
+    if (!token) return GUEST
+    // Left idle for too long, perhaps with the browser closed.
+    if (sessionExpired(token)) {
+      setToken(null)
+      return { ...GUEST, expired: true }
+    }
+    return { ...GUEST, status: 'loading' }
+  })
 
   const logout = useCallback(() => {
     setToken(null)
     setSession(GUEST)
   }, [])
+
+  const expire = useCallback(() => {
+    setToken(null)
+    setSession({ ...GUEST, expired: true })
+  }, [])
+
+  useSessionTimeout(session.status === 'ready', expire)
 
   /** Reads the account again, for example after the mess was approved. */
   const refresh = useCallback(
@@ -24,7 +40,7 @@ export function AuthProvider({ children }) {
       api.get('/auth/me').then(
         (data) => setSession({ status: 'ready', ...data }),
         (error) => {
-          if (error.status === 401) logout()
+          if (error.status === 401) expire()
           else {
             setSession((current) =>
               current.status === 'ready' ? current : { ...GUEST, status: 'error', error },
@@ -32,7 +48,7 @@ export function AuthProvider({ children }) {
           }
         },
       ),
-    [logout],
+    [expire],
   )
 
   useEffect(() => {
@@ -42,10 +58,10 @@ export function AuthProvider({ children }) {
   useEffect(
     () =>
       setSessionListener((error) => {
-        if (error.status === 401) logout()
+        if (error.status === 401) expire()
         else if (error.code === 'MESS_PENDING' || error.code === 'MESS_SUSPENDED') refresh()
       }),
-    [logout, refresh],
+    [expire, refresh],
   )
 
   // Follow a login or logout made in another tab.
@@ -61,6 +77,7 @@ export function AuthProvider({ children }) {
 
   const actions = useMemo(() => {
     const start = ({ token, user, mess }) => {
+      recordActivity()
       setToken(token)
       setSession({ status: 'ready', user, mess })
     }

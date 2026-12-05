@@ -36,6 +36,10 @@ domain, add it to the Content-Security-Policy there.
 
 Everyone who is logged in can change their own password.
 
+A login ends by itself after 30 minutes without activity (set
+`VITE_IDLE_TIMEOUT_MINUTES` to change it) or when the token expires. Logging in
+again always starts at the first page.
+
 ## Layout
 
 | Folder | Contents |

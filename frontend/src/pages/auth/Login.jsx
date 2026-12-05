@@ -33,7 +33,7 @@ function Aside() {
 }
 
 export default function Login() {
-  const { login } = useAuth()
+  const { login, expired } = useAuth()
   const form = useForm({ email: '', password: '' })
   const { submit, busy, error } = useSubmit(() => login(form.values))
 
@@ -44,7 +44,9 @@ export default function Login() {
       aside={<Aside />}
     >
       <form onSubmit={submit} noValidate>
-        <FormError>{error}</FormError>
+        <FormError>
+          {error || (expired && 'Your session has ended. Please log in again.')}
+        </FormError>
         <AuthField
           label="Email"
           type="email"
