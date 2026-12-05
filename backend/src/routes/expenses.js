@@ -1,6 +1,14 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { amountInPaisa, date, pageQuery, requiredText, validate } from '../lib/validate.js'
+import {
+  amountInPaisa,
+  date,
+  inMonth,
+  monthQuery,
+  pageQuery,
+  requiredText,
+  validate,
+} from '../lib/validate.js'
 import { expenseView, pageView } from '../lib/views.js'
 import { Expense } from '../models/Expense.js'
 import { findOwned } from '../services/tenant.js'
@@ -20,10 +28,18 @@ function readExpense(req) {
 
 export const expensesRouter = Router()
 
-/** Newest first, one page at a time. */
+/** Newest first: a whole month with ?month=, otherwise one page at a time. */
 expensesRouter.get('/', async (req, res) => {
   const { page, limit } = validate(pageQuery, req.query)
+  const { month } = validate(monthQuery, req.query)
   const filter = { messId: req.mess._id }
+  if (month) {
+    const expenses = await Expense.find({ ...filter, date: inMonth(month) }).sort({
+      date: -1,
+      _id: -1,
+    })
+    return res.json({ items: expenses.map(expenseView), total: expenses.length })
+  }
   const [expenses, total] = await Promise.all([
     Expense.find(filter)
       .sort({ date: -1, _id: -1 })

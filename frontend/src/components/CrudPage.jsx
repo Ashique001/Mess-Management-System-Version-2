@@ -4,7 +4,6 @@
 import { useRef, useState } from 'react'
 import DataTable from './DataTable.jsx'
 import { useFeedback } from './Feedback.jsx'
-import Pagination from './Pagination.jsx'
 import { Loaded } from './State.jsx'
 import { Button, Card, Hint, PageHeader, SectionTitle } from './ui.jsx'
 
@@ -21,7 +20,14 @@ export default function CrudPage({
   columns,
   // A useApi query whose data is { items, page?, pages?, total? }.
   query,
-  onPageChange,
+  // Controls above the list, such as a month selector.
+  toolbar,
+  // Changes when other records are shown, so a selection cannot linger.
+  scope,
+  // Returns the DataTable footer for the listed items.
+  footer,
+  // Puts the listed items in the order to show them.
+  arrange = (items) => items,
   onAdd,
   onUpdate,
   onDelete,
@@ -32,6 +38,14 @@ export default function CrudPage({
   const [selected, setSelected] = useState(null)
   const [busy, setBusy] = useState(false)
   const topRef = useRef(null)
+  const [shownScope, setShownScope] = useState(scope)
+  if (scope !== shownScope) {
+    setShownScope(scope)
+    if (selected) {
+      setSelected(null)
+      setForm(emptyForm())
+    }
+  }
 
   const setField = (name) => (event) => {
     const { value } = event.target
@@ -91,11 +105,6 @@ export default function CrudPage({
     run(() => onDelete(selected.id), `${label} deleted successfully!`)
   }
 
-  const changePage = (page) => {
-    clear()
-    onPageChange(page)
-  }
-
   return (
     <>
       <PageHeader icon={icon} title={title} />
@@ -128,20 +137,17 @@ export default function CrudPage({
         <Card>
           <SectionTitle>{listTitle}</SectionTitle>
           <Hint>Select a row to edit or delete it.</Hint>
+          {toolbar}
           <Loaded query={query}>
-            {({ items, page, pages, total }) => (
-              <>
-                <DataTable
-                  className="max-h-[70vh] min-h-56 wide:max-h-[calc(100vh-290px)]"
-                  columns={columns}
-                  rows={items}
-                  selectedKey={selected?.id}
-                  onRowClick={select}
-                />
-                {onPageChange && (
-                  <Pagination page={page} pages={pages} total={total} onChange={changePage} />
-                )}
-              </>
+            {({ items }) => (
+              <DataTable
+                className="max-h-[70vh] min-h-56 wide:max-h-[calc(100vh-290px)]"
+                columns={columns}
+                rows={arrange(items)}
+                footer={footer?.(items)}
+                selectedKey={selected?.id}
+                onRowClick={select}
+              />
             )}
           </Loaded>
         </Card>

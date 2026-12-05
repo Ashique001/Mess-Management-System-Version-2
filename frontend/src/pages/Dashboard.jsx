@@ -1,9 +1,21 @@
-import { Activity, LayoutDashboard, PiggyBank, ShoppingCart, Users, UtensilsCrossed, Zap } from 'lucide-react'
+import {
+  Activity,
+  Banknote,
+  LayoutDashboard,
+  PiggyBank,
+  ShoppingCart,
+  Users,
+  UtensilsCrossed,
+  Zap,
+} from 'lucide-react'
+import { useState } from 'react'
 import DataTable from '../components/DataTable.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import { Loaded } from '../components/State.jsx'
 import { Card, PageHeader, StatCard, Tag } from '../components/ui.jsx'
 import { useApi } from '../hooks/useApi.js'
 import { formatDate, formatMoney } from '../lib/format.js'
+import { currentMonth, monthLabel } from '../lib/month.js'
 
 const TAG_TONES = { Deposit: 'green', 'Market Expense': 'red', Meal: 'amber' }
 
@@ -42,11 +54,17 @@ function ActivityList({ activities }) {
 }
 
 export default function Dashboard() {
-  const query = useApi('/reports/dashboard')
+  const [month, setMonth] = useState(currentMonth)
+  const query = useApi(`/reports/dashboard?month=${month}`)
 
   return (
     <>
-      <PageHeader icon={LayoutDashboard} title="DASHBOARD" subtitle="All-time totals of the mess" />
+      <PageHeader
+        icon={LayoutDashboard}
+        title="DASHBOARD"
+        subtitle={`Totals of ${monthLabel(month)}`}
+      />
+      <MonthPicker value={month} onChange={setMonth} />
 
       <Loaded query={query}>
         {(summary) => (
@@ -72,10 +90,16 @@ export default function Dashboard() {
                 tone="amber"
               />
               <StatCard
-                className="col-span-2"
+                icon={Banknote}
+                label="CASH IN HAND"
+                value={formatMoney(summary.cashInHand)}
+                tone={summary.cashInHand < 0 ? 'red' : 'green'}
+                note="All deposits − all expenses"
+              />
+              <StatCard
                 highlight
                 icon={Zap}
-                label="CURRENT MEAL RATE (EXPENSE ÷ MEALS)"
+                label="MEAL RATE (EXPENSE ÷ MEALS)"
                 value={formatMoney(summary.rate)}
               />
             </div>

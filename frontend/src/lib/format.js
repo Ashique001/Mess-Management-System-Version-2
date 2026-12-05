@@ -56,6 +56,10 @@ export const formatDateTime = (value) =>
     ? new Date(value).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })
     : '—'
 
+/** Adds amounts in whole paisa, so that cents never drift. */
+export const sumMoney = (values) =>
+  values.reduce((sum, value) => sum + Math.round(value * 100), 0) / 100
+
 /** The first letters of up to two words of a name: "Rahim (Admin)" -> "RA" */
 export const initials = (name) =>
   name

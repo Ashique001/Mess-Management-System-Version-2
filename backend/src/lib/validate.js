@@ -53,6 +53,18 @@ const BAD_DATE = 'Please choose a valid date.'
 
 export const date = z.string({ error: BAD_DATE }).refine(isValidDate, BAD_DATE)
 
+const BAD_MONTH = 'Please choose a valid month.'
+
+/** 'YYYY-MM' */
+export const month = z
+  .string({ error: BAD_MONTH })
+  .refine((value) => /^\d{4}-\d{2}$/.test(value) && isValidDate(`${value}-01`), BAD_MONTH)
+
+/** The date filter for one month. Dates sort as text, so "31" covers any end. */
+export const inMonth = (value) => ({ $gte: `${value}-01`, $lte: `${value}-31` })
+
+export const monthQuery = z.object({ month: month.optional() })
+
 /** Takes an amount in taka, as text or number, and returns whole paisa. */
 export const amountInPaisa = z
   .custom((value) => ['string', 'number'].includes(typeof value), 'Please enter amount.')

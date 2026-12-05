@@ -1,8 +1,10 @@
 import { ShoppingCart } from 'lucide-react'
 import CrudPage from '../components/CrudPage.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import { Field, Input, Textarea } from '../components/ui.jsx'
-import { usePagedList } from '../hooks/usePagedList.js'
-import { formatDate, formatMoney, todayIso } from '../lib/format.js'
+import { useMonthList } from '../hooks/useMonthList.js'
+import { formatDate, formatMoney, sumMoney, todayIso } from '../lib/format.js'
+import { monthLabel } from '../lib/month.js'
 
 const emptyForm = () => ({ date: todayIso(), amount: '', description: '' })
 
@@ -19,7 +21,7 @@ const COLUMNS = [
 ]
 
 export default function Market() {
-  const list = usePagedList('/expenses')
+  const list = useMonthList('/expenses')
 
   return (
     <CrudPage
@@ -33,7 +35,17 @@ export default function Market() {
       toForm={toForm}
       columns={COLUMNS}
       query={list.query}
-      onPageChange={list.setPage}
+      toolbar={<MonthPicker className="mb-2.5" value={list.month} onChange={list.setMonth} />}
+      scope={list.month}
+      footer={(items) => [
+        { key: 'label', content: `Total · ${monthLabel(list.month)}` },
+        {
+          key: 'total',
+          align: 'right',
+          content: formatMoney(sumMoney(items.map((e) => e.amount))),
+        },
+        { key: 'rest', content: '' },
+      ]}
       onAdd={list.add}
       onUpdate={list.update}
       onDelete={list.remove}

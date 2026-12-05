@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { dayCount } from '../lib/dates.js'
-import { date, validate } from '../lib/validate.js'
+import { date, monthQuery, validate } from '../lib/validate.js'
 import { dashboardReport, monthlyReport, settlementReport } from '../services/reports.js'
 
 const MAX_DAYS = 366
@@ -19,7 +19,8 @@ const sheetQuery = periodQuery.refine(
 export const reportsRouter = Router()
 
 reportsRouter.get('/dashboard', async (req, res) => {
-  res.json(await dashboardReport(req.mess._id))
+  const { month } = validate(monthQuery, req.query)
+  res.json(await dashboardReport(req.mess._id, month))
 })
 
 reportsRouter.get('/settlement', async (req, res) => {

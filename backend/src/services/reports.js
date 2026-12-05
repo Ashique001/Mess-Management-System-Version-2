@@ -12,6 +12,7 @@ import { Deposit } from '../models/Deposit.js'
 import { Expense } from '../models/Expense.js'
 import { MealDay } from '../models/MealDay.js'
 import { Member } from '../models/Member.js'
+import { inMonth } from '../lib/validate.js'
 
 const period = (messId, from, to) => ({ messId, date: { $gte: from, $lte: to } })
 
@@ -70,25 +71,32 @@ export async function monthlyReport(messId, from, to) {
 
 const LATEST = 15
 
-/** All-time totals and the latest activities. */
-export async function dashboardReport(messId) {
-  const newest = (Model) =>
-    Model.find({ messId }).sort({ date: -1, _id: -1 }).limit(LATEST).lean()
+/**
+ * Totals and the latest activities of one month, or of all time without one.
+ * Cash in hand is always all deposits minus all expenses, because money left
+ * over from earlier months is still there.
+ */
+export async function dashboardReport(messId, month) {
+  const match = month ? { messId, date: inMonth(month) } : { messId }
+  const newest = (Model) => Model.find(match).sort({ date: -1, _id: -1 }).limit(LATEST).lean()
   const normalise = (rows) =>
     rows.map((r) => ({ ...r, id: String(r._id), memberId: String(r.memberId) }))
 
-  const [members, depositPaisa, expensePaisa, meals, deposits, expenses, mealDays] =
+  const [members, depositPaisa, expensePaisa, meals, deposits, expenses, mealDays, cashPaisa] =
     await Promise.all([
       listMembers(messId),
-      totalPaisa(Deposit, { messId }),
-      totalPaisa(Expense, { messId }),
+      totalPaisa(Deposit, match),
+      totalPaisa(Expense, match),
       MealDay.aggregate([
-        { $match: { messId } },
+        { $match: match },
         { $group: { _id: null, lunch: countIf('$lunch'), dinner: countIf('$dinner') } },
       ]),
       newest(Deposit),
       newest(Expense),
       newest(MealDay),
+      Promise.all([totalPaisa(Deposit, { messId }), totalPaisa(Expense, { messId })]).then(
+        ([deposited, spent]) => deposited - spent,
+      ),
     ])
 
   const totalMeals = meals.length ? meals[0].lunch + meals[0].dinner : 0
@@ -98,6 +106,7 @@ export async function dashboardReport(messId) {
     totalExpense: toTaka(expensePaisa),
     totalMeals,
     rate: mealRate(expensePaisa, totalMeals),
+    cashInHand: toTaka(cashPaisa),
     recentActivities: recentActivities(
       {
         deposits: normalise(deposits),
