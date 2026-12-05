@@ -4,18 +4,25 @@ import { Field, InactiveTag, Input, Select, Tag } from '../components/ui.jsx'
 import { useApi } from '../hooks/useApi.js'
 import { api } from '../lib/api.js'
 
-const emptyForm = () => ({ name: '', phone: '', status: 'Active' })
+const emptyForm = () => ({ name: '', email: '', phone: '', status: 'Active' })
 
 const toForm = (member) => ({
   name: member.name,
+  email: member.email ?? '',
   phone: member.phone,
   status: member.active ? 'Active' : 'Inactive',
 })
 
-const toInput = ({ name, phone, status }) => ({ name, phone, active: status === 'Active' })
+const toInput = ({ name, email, phone, status }) => ({
+  name,
+  email,
+  phone,
+  active: status === 'Active',
+})
 
 const COLUMNS = [
   { key: 'name', label: 'Name', wrap: true },
+  { key: 'email', label: 'Email', wrap: true, hideSmall: true, render: (m) => m.email || '—' },
   { key: 'phone', label: 'Phone', render: (m) => m.phone || '—' },
   {
     key: 'active',
@@ -49,6 +56,16 @@ export default function Members() {
               value={form.name}
               onChange={setField('name')}
               maxLength={100}
+              autoComplete="off"
+            />
+          </Field>
+          <Field label="Email:">
+            <Input
+              type="email"
+              required
+              value={form.email}
+              onChange={setField('email')}
+              maxLength={254}
               autoComplete="off"
             />
           </Field>

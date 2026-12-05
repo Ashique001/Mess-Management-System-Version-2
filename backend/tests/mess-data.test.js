@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { Member } from '../src/models/Member.js'
 import { api, makeManager, makeMess, makeSuperAdmin } from './helpers.js'
 import { useTestDatabase } from './setup.js'
 
@@ -16,7 +17,7 @@ beforeEach(async () => {
 })
 
 const addMember = async (name = 'Arif', client = manager) =>
-  (await client.post('/members').send({ name, phone: '017' })).body
+  (await client.post('/members').send({ name, email: 'member@test.example', phone: '017' })).body
 
 describe('access', () => {
   it('needs a login', async () => {
@@ -60,9 +61,26 @@ describe('members', () => {
   })
 
   it('needs a name', async () => {
-    const response = await manager.post('/members').send({ name: '  ' })
+    const response = await manager.post('/members').send({ name: '  ', email: 'a@test.example' })
     expect(response.status).toBe(400)
     expect(response.body.error.message).toBe('Please enter member name.')
+  })
+
+  it('needs an email for a new member', async () => {
+    const missing = await manager.post('/members').send({ name: 'A' })
+    expect(missing.body.error.message).toBe('Please enter an email address.')
+    const wrong = await manager.post('/members').send({ name: 'A', email: 'nope' })
+    expect(wrong.body.error.message).toBe('Please enter a valid email address.')
+  })
+
+  it('does not let an email be removed, but allows older members without one', async () => {
+    const member = await addMember()
+    const removed = await manager.put(`/members/${member.id}`).send({ name: 'A', email: '' })
+    expect(removed.status).toBe(400)
+
+    const old = await Member.create({ messId: mess._id, name: 'Old' })
+    const edited = await manager.put(`/members/${old.id}`).send({ name: 'Older', email: '' })
+    expect(edited.body).toMatchObject({ name: 'Older', email: '' })
   })
 
   it('keeps members who have records', async () => {
@@ -78,9 +96,9 @@ describe('members', () => {
   it('enforces the limit on active members', async () => {
     const small = api((await makeMess({ memberLimit: 1 })).token)
     const first = await addMember('One', small)
-    expect((await small.post('/members').send({ name: 'Two' })).status).toBe(409)
+    expect((await small.post('/members').send({ name: 'Two', email: 'two@test.example' })).status).toBe(409)
 
-    const inactive = await small.post('/members').send({ name: 'Two', active: false })
+    const inactive = await small.post('/members').send({ name: 'Two', email: 'two@test.example', active: false })
     expect(inactive.status).toBe(201)
     const activate = await small
       .put(`/members/${inactive.body.id}`)
@@ -284,7 +302,7 @@ describe('tenant isolation', () => {
 
   it('ignores a messId sent by the client', async () => {
     const other = await makeMess()
-    await manager.post('/members').send({ name: 'Mine', messId: String(other.mess._id) })
+    await manager.post('/members').send({ name: 'Mine', email: 'mine@test.example', messId: String(other.mess._id) })
     expect((await api(other.token).get('/members')).body.items).toEqual([])
   })
 })

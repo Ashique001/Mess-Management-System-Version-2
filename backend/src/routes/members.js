@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
-import { conflict } from '../lib/errors.js'
-import { optionalText, requiredText, validate } from '../lib/validate.js'
+import { badRequest, conflict } from '../lib/errors.js'
+import { email, optionalText, requiredText, validate } from '../lib/validate.js'
 import { memberView } from '../lib/views.js'
 import { Deposit } from '../models/Deposit.js'
 import { MealDay } from '../models/MealDay.js'
@@ -12,6 +12,13 @@ const memberSchema = z.object({
   name: requiredText('member name', 100),
   phone: optionalText('phone number', 20),
   active: z.boolean({ error: 'Please choose a status.' }).default(true),
+})
+
+const newMemberSchema = memberSchema.extend({ email })
+
+// Members added before email was required can still be edited without one.
+const changedMemberSchema = memberSchema.extend({
+  email: z.union([z.literal(''), email]).optional(),
 })
 
 const NOT_FOUND = 'Member not found.'
@@ -36,7 +43,7 @@ membersRouter.get('/', async (req, res) => {
 })
 
 membersRouter.post('/', async (req, res) => {
-  const input = validate(memberSchema, req.body)
+  const input = validate(newMemberSchema, req.body)
   if (input.active) await checkLimit(req.mess)
   const member = await Member.create({ ...input, messId: req.mess._id })
   res.status(201).json(memberView(member))
@@ -44,7 +51,9 @@ membersRouter.post('/', async (req, res) => {
 
 membersRouter.put('/:id', async (req, res) => {
   const member = await findOwned(Member, req.params.id, req.mess, NOT_FOUND)
-  const input = validate(memberSchema, req.body)
+  const input = validate(changedMemberSchema, req.body)
+  if (input.email === '' && member.email) throw badRequest('Please enter an email address.')
+  if (input.email === undefined) delete input.email
   if (input.active && !member.active) await checkLimit(req.mess)
   member.set(input)
   await member.save()

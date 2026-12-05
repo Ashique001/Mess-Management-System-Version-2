@@ -57,7 +57,12 @@ export async function createDemoData(now = new Date()) {
   )
 
   const members = await Member.insertMany(
-    NAMES.map((name, i) => ({ messId: mess._id, name, phone: `01700-00000${i + 1}` })),
+    NAMES.map((name, i) => ({
+      messId: mess._id,
+      name,
+      email: `${name.toLowerCase()}@demo.test`,
+      phone: `01700-00000${i + 1}`,
+    })),
   )
 
   const meals = []
