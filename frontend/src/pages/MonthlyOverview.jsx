@@ -2,9 +2,9 @@ import { CalendarDays, CalendarRange, ClipboardList, Zap } from 'lucide-react'
 import { useState } from 'react'
 import DailySheet from '../components/DailySheet.jsx'
 import DataTable from '../components/DataTable.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import { Loaded } from '../components/State.jsx'
 import {
-  Button,
   Card,
   DateRange,
   InactiveTag,
@@ -13,14 +13,8 @@ import {
   StatCard,
 } from '../components/ui.jsx'
 import { useApi } from '../hooks/useApi.js'
-import {
-  dayCount,
-  formatMoney,
-  isValidDate,
-  monthEndIso,
-  monthStartIso,
-  todayIso,
-} from '../lib/format.js'
+import { dayCount, formatMoney, isValidDate } from '../lib/format.js'
+import { currentMonth, monthRange, wholeMonth } from '../lib/month.js'
 
 const MAX_DAYS = 366
 
@@ -49,7 +43,7 @@ function rangeProblem(from, to) {
 }
 
 export default function MonthlyOverview() {
-  const [range, setRange] = useState(() => ({ from: monthStartIso(), to: todayIso() }))
+  const [range, setRange] = useState(() => monthRange(currentMonth()))
   const [tab, setTab] = useState('summary')
   const { from, to } = range
 
@@ -81,15 +75,12 @@ export default function MonthlyOverview() {
       />
 
       <Card padding="px-4.5 py-3.5" className="flex flex-wrap items-center gap-x-4.5 gap-y-3">
+        <MonthPicker
+          value={wholeMonth(range)}
+          near={from.slice(0, 7)}
+          onChange={(month) => setRange(monthRange(month))}
+        />
         <DateRange from={from} to={to} onChange={setRange} />
-        <Button
-          variant="soft"
-          className="max-sm:flex-1"
-          onClick={() => setRange({ from: monthStartIso(), to: monthEndIso() })}
-        >
-          <CalendarDays className="size-4" aria-hidden="true" />
-          This Month
-        </Button>
         <span className="flex items-center gap-1.5 text-[13px] text-emerald-700 max-sm:w-full sm:ml-auto">
           <Zap className="size-3.5" aria-hidden="true" />
           Auto-calculates on change

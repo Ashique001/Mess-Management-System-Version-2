@@ -248,6 +248,25 @@ describe('reports', () => {
     expect(response.body.recentActivities).toHaveLength(5)
   })
 
+  it('shows one month on the dashboard, with the cash carried over', async () => {
+    const response = await manager.get('/reports/dashboard?month=2026-10')
+    expect(response.body).toMatchObject({
+      totalDeposit: 0,
+      totalExpense: 90,
+      totalMeals: 0,
+      cashInHand: 110,
+    })
+    expect(response.body.recentActivities).toHaveLength(1)
+  })
+
+  it('lists one month of deposits and expenses', async () => {
+    const expenses = await manager.get('/expenses?month=2026-11')
+    expect(expenses.body.items.map((e) => e.date)).toEqual(['2026-11-02'])
+    expect((await manager.get('/deposits?month=2026-11')).body.total).toBe(1)
+    expect((await manager.get('/deposits?month=2026-10')).body.items).toEqual([])
+    expect((await manager.get('/deposits?month=2026-13')).status).toBe(400)
+  })
+
   it('rejects a reversed or too long period', async () => {
     const reversed = await manager.get('/reports/settlement?from=2026-11-02&to=2026-11-01')
     const long = await manager.get('/reports/monthly?from=2024-01-01&to=2026-01-01')

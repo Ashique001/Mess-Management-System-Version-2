@@ -1,10 +1,13 @@
 import { Wallet } from 'lucide-react'
 import CrudPage from '../components/CrudPage.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import { ErrorState } from '../components/State.jsx'
 import { Field, Input, Select } from '../components/ui.jsx'
 import { useApi } from '../hooks/useApi.js'
-import { usePagedList } from '../hooks/usePagedList.js'
-import { formatDate, formatMoney, todayIso } from '../lib/format.js'
+import { useMonthList } from '../hooks/useMonthList.js'
+import { byMember } from '../lib/deposits.js'
+import { formatDate, formatMoney, sumMoney, todayIso } from '../lib/format.js'
+import { monthLabel } from '../lib/month.js'
 
 const emptyForm = () => ({ memberId: '', date: todayIso(), amount: '' })
 
@@ -18,10 +21,25 @@ const COLUMNS = [
   { key: 'memberName', label: 'Member', wrap: true },
   { key: 'date', label: 'Date', render: (d) => formatDate(d.date) },
   { key: 'amount', label: 'Amount', align: 'right', render: (d) => formatMoney(d.amount) },
+  {
+    key: 'memberTotal',
+    label: <span className="text-blue-700">Member Total</span>,
+    align: 'right',
+    // Shown once, on the first row of each member.
+    render: (d) =>
+      d.memberTotal != null && (
+        <>
+          <strong className="text-blue-700">{formatMoney(d.memberTotal)}</strong>
+          <div className="text-xs text-slate-500">
+            {d.memberCount} {d.memberCount === 1 ? 'deposit' : 'deposits'}
+          </div>
+        </>
+      ),
+  },
 ]
 
 export default function Deposits() {
-  const list = usePagedList('/deposits')
+  const list = useMonthList('/deposits')
   const members = useApi('/members')
 
   return (
@@ -39,7 +57,17 @@ export default function Deposits() {
         toForm={toForm}
         columns={COLUMNS}
         query={list.query}
-        onPageChange={list.setPage}
+        toolbar={<MonthPicker className="mb-2.5" value={list.month} onChange={list.setMonth} />}
+        scope={list.month}
+        arrange={byMember}
+        footer={(items) => [
+          { key: 'label', colSpan: 3, content: `All Members · ${monthLabel(list.month)}` },
+          {
+            key: 'total',
+            align: 'right',
+            content: formatMoney(sumMoney(items.map((d) => d.amount))),
+          },
+        ]}
         onAdd={list.add}
         onUpdate={list.update}
         onDelete={list.remove}

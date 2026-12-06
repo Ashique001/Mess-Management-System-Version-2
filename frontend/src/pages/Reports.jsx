@@ -2,6 +2,7 @@ import { Calculator, ChartColumn } from 'lucide-react'
 import { useState } from 'react'
 import DataTable from '../components/DataTable.jsx'
 import { useFeedback } from '../components/Feedback.jsx'
+import MonthPicker from '../components/MonthPicker.jsx'
 import { ErrorState, Loading } from '../components/State.jsx'
 import {
   Button,
@@ -14,14 +15,8 @@ import {
   TONES,
 } from '../components/ui.jsx'
 import { useApi } from '../hooks/useApi.js'
-import {
-  formatAmount,
-  formatDate,
-  formatMoney,
-  isValidDate,
-  monthStartIso,
-  todayIso,
-} from '../lib/format.js'
+import { formatAmount, formatDate, formatMoney, isValidDate, sumMoney } from '../lib/format.js'
+import { currentMonth, monthLabel, monthRange, wholeMonth } from '../lib/month.js'
 
 const COLUMNS = [
   {
@@ -49,12 +44,28 @@ const COLUMNS = [
   },
 ]
 
+/** The totals row under the members. */
+function totalsRow(rows, period) {
+  const month = wholeMonth(period)
+  const label = month
+    ? monthLabel(month)
+    : `${formatDate(period.from)} to ${formatDate(period.to)}`
+  const total = (key) => formatAmount(sumMoney(rows.map((row) => row[key])))
+  return [
+    { key: 'name', content: `All Members · ${label}` },
+    { key: 'meals', align: 'center', content: rows.reduce((sum, row) => sum + row.meals, 0) },
+    { key: 'cost', align: 'right', content: total('cost') },
+    { key: 'deposit', align: 'right', content: total('deposit') },
+    { key: 'balance', align: 'right', content: total('balance') },
+  ]
+}
+
 export default function Reports() {
   const { notify } = useFeedback()
-  const [range, setRange] = useState(() => ({ from: monthStartIso(), to: todayIso() }))
-  // The period that was last calculated.
-  const [period, setPeriod] = useState(null)
-  const query = useApi(period ? `/reports/settlement?from=${period.from}&to=${period.to}` : null)
+  const [range, setRange] = useState(() => monthRange(currentMonth()))
+  // The period that was last calculated. The current month to begin with.
+  const [period, setPeriod] = useState(range)
+  const query = useApi(`/reports/settlement?from=${period.from}&to=${period.to}`)
   const report = query.data
 
   const calculate = (event) => {
@@ -63,11 +74,17 @@ export default function Reports() {
       notify('Please choose valid dates.', 'warning')
     } else if (range.from > range.to) {
       notify('From date cannot be greater than To date.', 'warning')
-    } else if (period?.from === range.from && period.to === range.to) {
+    } else if (period.from === range.from && period.to === range.to) {
       query.reload()
     } else {
       setPeriod(range)
     }
+  }
+
+  const showMonth = (month) => {
+    const next = monthRange(month)
+    setRange(next)
+    setPeriod(next)
   }
 
   return (
@@ -80,6 +97,12 @@ export default function Reports() {
         className="flex flex-wrap items-center gap-x-4.5 gap-y-3"
         onSubmit={calculate}
       >
+        <MonthPicker
+          className="w-full"
+          value={wholeMonth(range)}
+          near={range.from.slice(0, 7)}
+          onChange={showMonth}
+        />
         <span className="text-[13px] font-bold text-slate-500 max-sm:w-full">PERIOD FILTER:</span>
         <DateRange from={range.from} to={range.to} onChange={setRange} />
         <Button type="submit" className="max-sm:flex-1" disabled={query.loading}>
@@ -114,9 +137,8 @@ export default function Reports() {
           <DataTable
             columns={COLUMNS}
             rows={report?.rows ?? []}
-            emptyText={
-              report ? 'No members in this period.' : 'Choose a period and press Calculate.'
-            }
+            footer={report && totalsRow(report.rows, period)}
+            emptyText={report ? 'No members in this period.' : 'No report to show.'}
           />
         )}
       </Card>

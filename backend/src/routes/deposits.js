@@ -1,7 +1,15 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { badRequest } from '../lib/errors.js'
-import { amountInPaisa, date, id, pageQuery, validate } from '../lib/validate.js'
+import {
+  amountInPaisa,
+  date,
+  id,
+  inMonth,
+  monthQuery,
+  pageQuery,
+  validate,
+} from '../lib/validate.js'
 import { depositView, pageView } from '../lib/views.js'
 import { Deposit } from '../models/Deposit.js'
 import { Member } from '../models/Member.js'
@@ -29,10 +37,18 @@ async function readDeposit(req) {
 
 export const depositsRouter = Router()
 
-/** Newest first, one page at a time. */
+/** Newest first: a whole month with ?month=, otherwise one page at a time. */
 depositsRouter.get('/', async (req, res) => {
   const { page, limit } = validate(pageQuery, req.query)
+  const { month } = validate(monthQuery, req.query)
   const filter = { messId: req.mess._id }
+  if (month) {
+    const deposits = await Deposit.find({ ...filter, date: inMonth(month) })
+      .sort({ date: -1, _id: -1 })
+      .populate('memberId', 'name')
+    const items = deposits.map((d) => depositView(d, d.memberId))
+    return res.json({ items, total: items.length })
+  }
   const [deposits, total] = await Promise.all([
     Deposit.find(filter)
       .sort({ date: -1, _id: -1 })

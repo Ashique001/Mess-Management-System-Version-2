@@ -14,6 +14,7 @@ const cellClass = (column) =>
 /**
  * A table. `columns` is [{ key, label, align?, wrap?, hideSmall?, render? }].
  * When `onRowClick` is given, rows can be selected by click or keyboard.
+ * `footer` is a totals row: [{ key, content, align?, colSpan? }].
  */
 export default function DataTable({
   columns,
@@ -22,6 +23,7 @@ export default function DataTable({
   selectedKey,
   onRowClick,
   emptyText = 'No records yet.',
+  footer,
   className = '',
 }) {
   return (
@@ -81,6 +83,21 @@ export default function DataTable({
             </tr>
           )}
         </tbody>
+        {footer && rows.length > 0 && (
+          <tfoot>
+            <tr>
+              {footer.map((cell) => (
+                <td
+                  key={cell.key}
+                  colSpan={cell.colSpan}
+                  className={`sticky bottom-0 border-t border-blue-200 bg-blue-50 px-3 py-3 font-bold text-blue-700 max-sm:px-1.5 ${ALIGN[cell.align] ?? 'text-left'}`}
+                >
+                  {cell.content}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
       </table>
     </div>
   )

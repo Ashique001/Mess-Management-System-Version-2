@@ -4,11 +4,15 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { navigationFor } from '../auth/roles.js'
 import { APP_NAME } from '../lib/brand.js'
+import { currentMonth, monthLabel } from '../lib/month.js'
 import BrandMark from './BrandMark.jsx'
 import ProfileMenu from './ProfileMenu.jsx'
 
 // These pages use all the space; the others stop growing on very wide screens.
 const FULL_WIDTH = ['/account', '/settings']
+
+// These pages have their own month or date selector.
+const DATED = ['/deposits', '/market', '/meals', '/monthly', '/reports']
 
 const navClass = ({ isActive }) =>
   `flex min-h-12 items-center gap-3.5 px-5 font-semibold [@media(max-height:640px)]:min-h-9 ${
@@ -18,6 +22,8 @@ const navClass = ({ isActive }) =>
 export default function Layout() {
   const { user, logout } = useAuth()
   const { pathname } = useLocation()
+  const hasSelector =
+    DATED.includes(pathname) || (pathname === '/dashboard' && user.role !== 'superadmin')
   // The path on which the menu was opened: moving elsewhere closes it.
   const [openOn, setOpenOn] = useState(null)
   const menuOpen = openOn === pathname
@@ -96,6 +102,11 @@ export default function Layout() {
         <div
           className={`mx-auto flex flex-col gap-4.5 ${FULL_WIDTH.includes(pathname) ? '' : 'max-w-[1400px]'}`}
         >
+          {!hasSelector && (
+            <p className="-mb-2.5 text-right text-[13px] font-semibold text-slate-500">
+              Current month: {monthLabel(currentMonth())}
+            </p>
+          )}
           <Outlet />
         </div>
       </main>
