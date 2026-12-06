@@ -72,6 +72,7 @@ export default function Members() {
   }
 
   const assignable = (member) => {
+    if (!member.active) return 'An inactive member cannot be made a manager.'
     if (!member.email) return 'Add an email address to this member first.'
     if (managers >= MAX_MANAGERS) return `A mess can have at most ${MAX_MANAGERS} managers.`
     return ''

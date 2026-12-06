@@ -84,6 +84,7 @@ membersRouter.post('/:id/manager', allow('admin'), async (req, res) => {
   const member = await findOwned(Member, req.params.id, req.mess, NOT_FOUND)
   const { password } = validate(managerSchema, req.body)
   if (member.userId) throw conflict('This member can already log in.')
+  if (!member.active) throw badRequest('An inactive member cannot be made a manager.')
   if (!member.email) {
     throw badRequest('Please add an email address to this member first.')
   }

@@ -205,6 +205,15 @@ describe('managers', () => {
     expect(short.status).toBe(400)
   })
 
+  it('does not make an inactive member a manager', async () => {
+    const left = (
+      await admin.post('/members').send({ name: 'Left', email: 'left@test.example', active: false })
+    ).body
+    const made = await admin.post(`/members/${left.id}/manager`).send({ password: PASSWORD })
+    expect(made.status).toBe(400)
+    expect(made.body.error.message).toMatch(/inactive/)
+  })
+
   it('sets a new password and takes the manager role away', async () => {
     const sumon = await addMember('Sumon')
     await admin.post(`/members/${sumon.id}/manager`).send({ password: PASSWORD })
