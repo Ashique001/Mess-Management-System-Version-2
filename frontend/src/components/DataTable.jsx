@@ -1,20 +1,21 @@
+import { useState } from 'react'
+
 const ALIGN = { right: 'text-right', center: 'text-center' }
 
-const CELL = 'border-b border-slate-200 px-3 py-2.5 max-sm:px-1.5 max-sm:first:pl-2 max-sm:last:pr-2'
+const CELL =
+  'border-b border-slate-300 px-3 py-2.5 max-sm:px-1.5 max-sm:first:pl-2 max-sm:last:pr-2'
 
 const cellClass = (column) =>
-  [
-    CELL,
-    ALIGN[column.align] ?? 'text-left',
-    column.hideSmall && 'max-sm:hidden',
-  ]
+  [CELL, ALIGN[column.align] ?? 'text-left', column.hideSmall && 'max-sm:hidden']
     .filter(Boolean)
     .join(' ')
 
 /**
- * A table. `columns` is [{ key, label, align?, wrap?, hideSmall?, render? }].
+ * A table. `columns` is [{ key, label, align?, wrap?, hideSmall?, render?, span?, marksSelection? }].
  * When `onRowClick` is given, rows can be selected by click or keyboard.
  * `footer` is a totals row: [{ key, content, align?, colSpan? }].
+ * `groupKey(row)` makes rows with the same key highlight together, on hover
+ * and when one of them is selected.
  */
 export default function DataTable({
   columns,
@@ -24,8 +25,12 @@ export default function DataTable({
   onRowClick,
   emptyText = 'No records yet.',
   footer,
+  groupKey,
   className = '',
 }) {
+  const [hovered, setHovered] = useState(null)
+  const selectedRow = selectedKey != null ? rows.find((r) => rowKey(r) === selectedKey) : null
+  const selectedGroup = selectedRow && groupKey ? groupKey(selectedRow) : null
   return (
     <div className={`overflow-auto rounded-lg border border-slate-200 ${className}`}>
       <table className="w-full border-collapse text-xs sm:text-sm">
@@ -45,12 +50,17 @@ export default function DataTable({
         <tbody className="[&>tr:last-child>td]:border-b-0">
           {rows.map((row) => {
             const key = rowKey(row)
-            const selected = selectedKey != null && key === selectedKey
-            const hover = onRowClick ? 'cursor-pointer hover:bg-slate-50' : ''
+            const group = groupKey ? groupKey(row) : key
+            const selected =
+              selectedKey != null && (groupKey ? group === selectedGroup : key === selectedKey)
+            const hover = onRowClick && group === hovered
+            const tone = selected ? 'bg-blue-100' : hover ? 'bg-slate-50' : ''
             return (
               <tr
                 key={key}
-                className={selected ? 'cursor-pointer bg-blue-100' : hover}
+                className={`${onRowClick ? 'cursor-pointer' : ''} ${tone}`}
+                onMouseEnter={() => setHovered(group)}
+                onMouseLeave={() => setHovered(null)}
                 aria-selected={onRowClick ? selected : undefined}
                 tabIndex={onRowClick ? 0 : undefined}
                 onClick={onRowClick && (() => onRowClick(row))}
@@ -64,14 +74,28 @@ export default function DataTable({
                   })
                 }
               >
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className={`${column.wrap ? 'min-w-18 sm:min-w-28' : 'whitespace-nowrap'} ${cellClass(column)}`}
-                  >
-                    {column.render ? column.render(row) : row[column.key]}
-                  </td>
-                ))}
+                {columns.map((column) => {
+                  // A column with `span` joins cells of several rows into one;
+                  // `span(row)` is the row count, or 0 where the cell is covered.
+                  const span = column.span ? column.span(row) : 1
+                  if (span === 0) return null
+                  const content = column.render ? column.render(row) : row[column.key]
+                  return (
+                    <td
+                      key={column.key}
+                      rowSpan={span > 1 ? span : undefined}
+                      className={`${column.wrap ? 'min-w-18 sm:min-w-28' : 'whitespace-nowrap'} ${cellClass(column)} ${span > 1 ? 'align-middle' : ''} ${tone}`}
+                    >
+                      {column.marksSelection && key === selectedKey ? (
+                        <span className="underline decoration-wavy decoration-red-500 decoration-2 underline-offset-4">
+                          {content}
+                        </span>
+                      ) : (
+                        content
+                      )}
+                    </td>
+                  )
+                })}
               </tr>
             )
           })}

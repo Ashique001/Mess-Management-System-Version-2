@@ -32,7 +32,7 @@ export const dayCount = (from, to) =>
   Math.round((fromIso(to) - fromIso(from)) / 86_400_000) + 1
 
 /** 2026-11-05 -> 05-11-2026 */
-export const formatDate = (iso) => iso.split('-').reverse().join('-')
+export const formatDate = (iso) => (iso ? iso.split('-').reverse().join('-') : '')
 
 export const weekday = (iso) =>
   fromIso(iso).toLocaleDateString('en-US', { weekday: 'short' })
@@ -50,11 +50,12 @@ export const formatAmount = (value) => {
 
 export const formatMoney = (value) => `৳ ${formatAmount(value)}`
 
-/** A moment in this computer's time: 28 November 2026 at 14:05 */
-export const formatDateTime = (value) =>
-  value
-    ? new Date(value).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })
-    : '—'
+/** A moment in this computer's time: 28-11-2026 14:05 */
+export const formatDateTime = (value) => {
+  if (!value) return '—'
+  const moment = new Date(value)
+  return `${formatDate(toIso(moment))} ${pad(moment.getHours())}:${pad(moment.getMinutes())}`
+}
 
 /** Adds amounts in whole paisa, so that cents never drift. */
 export const sumMoney = (values) =>

@@ -28,6 +28,8 @@ export default function CrudPage({
   footer,
   // Puts the listed items in the order to show them.
   arrange = (items) => items,
+  // Rows with the same key highlight together (see DataTable).
+  groupKey,
   onAdd,
   onUpdate,
   onDelete,
@@ -146,6 +148,7 @@ export default function CrudPage({
                 columns={columns}
                 rows={arrange(items)}
                 footer={footer?.(items)}
+                groupKey={groupKey}
                 selectedKey={selected?.id}
                 onRowClick={select}
               />

@@ -18,14 +18,22 @@ const toForm = (deposit) => ({
 })
 
 const COLUMNS = [
-  { key: 'memberName', label: 'Member', wrap: true },
-  { key: 'date', label: 'Date', render: (d) => formatDate(d.date) },
+  {
+    key: 'memberName',
+    label: 'Member',
+    align: 'center',
+    wrap: true,
+    // One cell for all of the member's deposits.
+    span: (d) => d.memberCount ?? 0,
+  },
+  { key: 'date', label: 'Date', marksSelection: true, render: (d) => formatDate(d.date) },
   { key: 'amount', label: 'Amount', align: 'right', render: (d) => formatMoney(d.amount) },
   {
     key: 'memberTotal',
     label: <span className="text-blue-700">Member Total</span>,
-    align: 'right',
-    // Shown once, on the first row of each member.
+    align: 'center',
+    span: (d) => d.memberCount ?? 0,
+    // Shown once for each member, beside all of their deposits.
     render: (d) =>
       d.memberTotal != null && (
         <>
@@ -60,6 +68,7 @@ export default function Deposits() {
         toolbar={<MonthPicker className="mb-2.5" value={list.month} onChange={list.setMonth} />}
         scope={list.month}
         arrange={byMember}
+        groupKey={(d) => d.memberId}
         footer={(items) => [
           { key: 'label', colSpan: 3, content: `All Members · ${monthLabel(list.month)}` },
           {
