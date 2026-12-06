@@ -72,13 +72,6 @@ export default function Login() {
         Forgot your password? Ask your mess admin or the platform owner. Members use the password
         their mess admin shared.
       </p>
-      {/* Only in development: the accounts of "npm run demo". */}
-      {import.meta.env.DEV && (
-        <p className="mt-4 rounded-xl bg-white/10 px-3.5 py-2.5 text-[13px] text-indigo-100/80 [@media(max-height:780px)]:mt-3">
-          Demo server: owner@demo.test, admin@demo.test or manager@demo.test with password
-          demo-password.
-        </p>
-      )}
     </AuthLayout>
   )
 }

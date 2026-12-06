@@ -44,6 +44,15 @@ async function checkLimit(mess) {
   }
 }
 
+/** Two members of a mess cannot share an email address. */
+async function requireNewEmail(mess, email, exceptId = null) {
+  if (!email) return
+  const filter = { messId: mess._id, email, ...(exceptId && { _id: { $ne: exceptId } }) }
+  if (await Member.exists(filter)) {
+    throw conflict('A member with this email already exists.')
+  }
+}
+
 export const membersRouter = Router()
 
 membersRouter.get('/', async (req, res) => {
@@ -56,6 +65,7 @@ membersRouter.get('/', async (req, res) => {
 // Managers can see the members; only the admin changes them.
 membersRouter.post('/', allow('admin'), async (req, res) => {
   const input = validate(newMemberSchema, req.body)
+  await requireNewEmail(req.mess, input.email)
   if (input.active) await checkLimit(req.mess)
   const member = await Member.create({ ...input, messId: req.mess._id })
   res.status(201).json(memberView(member))
@@ -72,6 +82,9 @@ membersRouter.put('/:id', allow('admin'), async (req, res) => {
   // The email is what this person logs in with.
   if (user && input.email !== undefined && input.email !== member.email) {
     throw conflict('This member logs in with this email, so it cannot be changed here.')
+  }
+  if (input.email && input.email !== member.email) {
+    await requireNewEmail(req.mess, input.email, member._id)
   }
   if (input.active && !member.active) await checkLimit(req.mess)
   member.set(input)
