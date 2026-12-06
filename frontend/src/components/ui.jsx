@@ -150,6 +150,22 @@ export function StatCard({
   )
 }
 
+const SUMMARY_TONES = {
+  dark: 'border-slate-200 bg-slate-50 text-slate-900',
+  blue: 'border-blue-200 bg-blue-50 text-blue-700',
+  amber: 'border-amber-300 bg-amber-50 text-amber-700',
+}
+
+/** A small tinted figure shown above a table. */
+export function SummaryCard({ label, value, tone = 'dark' }) {
+  return (
+    <div className={`min-w-0 rounded-lg border px-2.5 py-2.5 sm:px-4 ${SUMMARY_TONES[tone]}`}>
+      <div className="text-[11px] font-bold sm:text-xs">{label}</div>
+      <div className="text-xl font-bold sm:text-[26px]">{value}</div>
+    </div>
+  )
+}
+
 const TAGS = {
   green: 'bg-emerald-100 text-emerald-800',
   grey: 'bg-slate-100 text-slate-600',

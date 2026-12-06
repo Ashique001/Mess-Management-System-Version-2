@@ -2,6 +2,7 @@
 // Pure functions: money comes in as whole paisa and goes out in taka.
 //
 // Meal rate = market cost / number of meals.
+// Guest meals count as meals of the member who brought the guests.
 // Balance   = deposit - (meals x meal rate), for the chosen period only.
 
 import { datesBetween } from './dates.js'
@@ -14,7 +15,18 @@ export const mealRate = (marketPaisa, mealCount) =>
 export const sortByName = (members) =>
   [...members].sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
 
-const NO_MEALS = { lunch: 0, dinner: 0 }
+const NO_MEALS = { lunch: 0, dinner: 0, guests: 0 }
+
+/** Lunches and dinners of one meal day, guests included. */
+function countsOf(day) {
+  const guestLunch = day?.guestLunch ?? 0
+  const guestDinner = day?.guestDinner ?? 0
+  return {
+    lunch: (day?.lunch ? 1 : 0) + guestLunch,
+    dinner: (day?.dinner ? 1 : 0) + guestDinner,
+    guests: guestLunch + guestDinner,
+  }
+}
 
 function periodTotals(marketPaisa, mealCounts) {
   let mealCount = 0
@@ -50,7 +62,8 @@ export function memberReport({ members, mealCounts, depositTotals, marketPaisa }
 /**
  * Per-member lunch and dinner counts, and the day-by-day sheet.
  *
- * mealDays: [{ memberId, date, lunch, dinner }] within the period
+ * mealDays: [{ memberId, date, lunch, dinner, guestLunch?, guestDinner? }]
+ * within the period
  */
 export function monthlyOverview({ members, mealDays, marketPaisa, from, to }) {
   const taken = new Map()
@@ -58,8 +71,10 @@ export function monthlyOverview({ members, mealDays, marketPaisa, from, to }) {
   for (const day of mealDays) {
     taken.set(`${day.memberId}|${day.date}`, day)
     const count = mealCounts.get(day.memberId) ?? { ...NO_MEALS }
-    count.lunch += day.lunch ? 1 : 0
-    count.dinner += day.dinner ? 1 : 0
+    const added = countsOf(day)
+    count.lunch += added.lunch
+    count.dinner += added.dinner
+    count.guests += added.guests
     mealCounts.set(day.memberId, count)
   }
   const totals = periodTotals(marketPaisa, mealCounts)
@@ -68,12 +83,13 @@ export function monthlyOverview({ members, mealDays, marketPaisa, from, to }) {
   const listed = sortByName(members.filter((m) => m.active || mealCounts.has(m.id)))
 
   const summary = listed.map((member) => {
-    const { lunch, dinner } = mealCounts.get(member.id) ?? NO_MEALS
+    const { lunch, dinner, guests } = mealCounts.get(member.id) ?? NO_MEALS
     const total = lunch + dinner
     return {
       ...member,
       lunch,
       dinner,
+      guests,
       total,
       share: totals.mealCount > 0 ? (total / totals.mealCount) * 100 : 0,
     }
@@ -81,8 +97,8 @@ export function monthlyOverview({ members, mealDays, marketPaisa, from, to }) {
 
   const days = datesBetween(from, to).map((date) => {
     const cells = listed.map((member) => {
-      const day = taken.get(`${member.id}|${date}`)
-      return { memberId: member.id, lunch: day?.lunch ? 1 : 0, dinner: day?.dinner ? 1 : 0 }
+      const { lunch, dinner } = countsOf(taken.get(`${member.id}|${date}`))
+      return { memberId: member.id, lunch, dinner }
     })
     return { date, cells, total: cells.reduce((sum, c) => sum + c.lunch + c.dinner, 0) }
   })
@@ -117,15 +133,20 @@ export function recentActivities({ deposits, expenses, mealDays, names }, limit 
       amount: toTaka(e.amountPaisa),
     })),
     ...mealDays.flatMap((day) =>
-      ['Lunch', 'Dinner']
-        .filter((type) => day[type.toLowerCase()])
-        .map((type) => ({
-          key: `meal-${day.memberId}-${day.date}-${type}`,
+      ['Lunch', 'Dinner'].flatMap((type) => {
+        const meal = (suffix, text) => ({
+          key: `meal-${day.memberId}-${day.date}-${type}${suffix}`,
           type: 'Meal',
-          description: `${nameOf(day.memberId)} - ${type}`,
+          description: `${nameOf(day.memberId)} - ${text}`,
           date: day.date,
           amount: null,
-        })),
+        })
+        const guests = day[`guest${type}`] ?? 0
+        return [
+          ...(day[type.toLowerCase()] ? [meal('', type)] : []),
+          ...(guests ? [meal('-guest', `Guest ${type} × ${guests}`)] : []),
+        ]
+      }),
     ),
   ]
   // Newest first. Within a day the order above is kept: money before meals.

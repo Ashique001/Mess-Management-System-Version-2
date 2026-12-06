@@ -16,7 +16,15 @@ import { inMonth } from '../lib/validate.js'
 
 const period = (messId, from, to) => ({ messId, date: { $gte: from, $lte: to } })
 
-const countIf = (field) => ({ $sum: { $cond: [field, 1, 0] } })
+/** Sums the member's own meals and their guests' meals. */
+const countMeals = (own, guests) => ({
+  $sum: { $add: [{ $cond: [own, 1, 0] }, { $ifNull: [guests, 0] }] },
+})
+
+const MEAL_COUNTS = {
+  lunch: countMeals('$lunch', '$guestLunch'),
+  dinner: countMeals('$dinner', '$guestDinner'),
+}
 
 async function listMembers(messId) {
   const members = await Member.find({ messId }).lean()
@@ -37,7 +45,7 @@ export async function settlementReport(messId, from, to) {
     listMembers(messId),
     MealDay.aggregate([
       { $match },
-      { $group: { _id: '$memberId', lunch: countIf('$lunch'), dinner: countIf('$dinner') } },
+      { $group: { _id: '$memberId', ...MEAL_COUNTS } },
     ]),
     Deposit.aggregate([
       { $match },
@@ -89,7 +97,7 @@ export async function dashboardReport(messId, month) {
       totalPaisa(Expense, match),
       MealDay.aggregate([
         { $match: match },
-        { $group: { _id: null, lunch: countIf('$lunch'), dinner: countIf('$dinner') } },
+        { $group: { _id: null, ...MEAL_COUNTS } },
       ]),
       newest(Deposit),
       newest(Expense),

@@ -194,6 +194,45 @@ describe('meals', () => {
     expect(response.body.members.map((m) => m.lunch)).toEqual([false, true])
   })
 
+  it('keeps guest meals and counts them for the member', async () => {
+    const member = await addMember()
+    const entry = {
+      memberId: member.id,
+      lunch: true,
+      dinner: false,
+      guestLunch: 2,
+      guestDinner: 1,
+      guestNote: ' Cousins ',
+    }
+    const saved = await save([entry])
+    expect(saved.body.members[0]).toMatchObject({ guestLunch: 2, guestNote: 'Cousins' })
+
+    const range = 'from=2026-11-01&to=2026-11-30'
+    expect((await manager.get('/reports/dashboard')).body.totalMeals).toBe(4)
+    const settled = await manager.get(`/reports/settlement?${range}`)
+    expect(settled.body.rows[0].meals).toBe(4)
+    const monthly = await manager.get(`/reports/monthly?${range}`)
+    expect(monthly.body.summary[0]).toMatchObject({ lunch: 3, dinner: 1, guests: 3, total: 4 })
+    expect(monthly.body.days[0].total).toBe(4)
+  })
+
+  it('keeps a day with guests only, and drops the note with the guests', async () => {
+    const member = await addMember()
+    const entry = { memberId: member.id, lunch: false, dinner: false }
+    const only = await save([{ ...entry, guestDinner: 1, guestNote: 'Friend' }])
+    expect(only.body.members[0]).toMatchObject({ guestDinner: 1, guestNote: 'Friend' })
+    const gone = await save([{ ...entry, guestNote: 'Friend' }])
+    expect(gone.body.members[0]).toMatchObject({ guestDinner: 0, guestNote: '' })
+  })
+
+  it.each([-1, 1.5, 51, '2'])('rejects %s guest meals', async (guestLunch) => {
+    const member = await addMember()
+    const response = await save([
+      { memberId: member.id, lunch: true, dinner: true, guestLunch },
+    ])
+    expect(response.status).toBe(400)
+  })
+
   it('rejects a bad date, a repeated member and an unknown member', async () => {
     const member = await addMember()
     const entry = { memberId: member.id, lunch: true, dinner: false }

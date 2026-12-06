@@ -31,6 +31,7 @@ const SUMMARY_COLUMNS = [
   },
   { key: 'lunch', label: 'Total Lunch', align: 'center' },
   { key: 'dinner', label: 'Total Dinner', align: 'center' },
+  { key: 'guests', label: 'Of Which Guest', align: 'center', hideSmall: true },
   { key: 'total', label: 'Total Meals', align: 'center' },
   { key: 'share', label: 'Meal Share', align: 'right', render: (r) => `${r.share.toFixed(1)} %` },
 ]
