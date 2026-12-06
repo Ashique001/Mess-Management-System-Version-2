@@ -68,6 +68,7 @@ export default function Deposits() {
         toolbar={<MonthPicker className="mb-2.5" value={list.month} onChange={list.setMonth} />}
         scope={list.month}
         arrange={byMember}
+        groupKey={(d) => d.memberId}
         footer={(items) => [
           { key: 'label', colSpan: 3, content: `All Members · ${monthLabel(list.month)}` },
           {
