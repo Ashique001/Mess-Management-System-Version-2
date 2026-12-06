@@ -74,7 +74,7 @@ headings.
 |---|---|
 | **Visitor** | Read the pricing page and register a mess, optionally with a bKash or Nagad transaction ID |
 | **Super admin** (platform owner) | Approve, suspend and delete messes, check transaction IDs, set member limits, reset passwords, follow growth |
-| **Mess admin** | Everything a manager can, plus manage managers and mess settings |
+| **Mess admin** | Everything a manager can, plus assign up to two managers from the members list and edit mess settings |
 | **Manager** | Members, deposits, market expenses, daily meals, monthly overview and settlement reports |
 
 How the settlement works:

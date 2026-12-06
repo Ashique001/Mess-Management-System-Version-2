@@ -13,8 +13,7 @@ beforeEach(async () => {
   owner = api((await makeSuperAdmin()).token)
 })
 
-const login = (email, password = PASSWORD) =>
-  api().post('/auth/login').send({ email, password })
+const login = (email, password = PASSWORD) => api().post('/auth/login').send({ email, password })
 
 describe('access', () => {
   it('is for the super admin only', async () => {
@@ -55,7 +54,9 @@ describe('messes', () => {
     const { token } = await makeMess()
     await makeMess({ status: 'pending' })
     await api(token).post('/members').send({ name: 'Arif', email: 'arif@test.example' })
-    await api(token).post('/members').send({ name: 'Left', email: 'left@test.example', active: false })
+    await api(token)
+      .post('/members')
+      .send({ name: 'Left', email: 'left@test.example', active: false })
 
     const growth = await owner.get('/platform/growth?months=3')
     expect(growth.status).toBe(200)
@@ -147,7 +148,7 @@ describe('messes', () => {
   })
 })
 
-describe('team', () => {
+describe('managers', () => {
   let mess
   let admin
 
@@ -157,39 +158,112 @@ describe('team', () => {
     admin = api(created.token)
   })
 
-  const newManager = { name: 'Sumon', email: 'sumon@test.example', password: PASSWORD }
+  const addMember = async (name, email = `${name.toLowerCase()}@test.example`) =>
+    (await admin.post('/members').send({ name, email })).body
 
-  it('lets the admin add a manager who can work but not manage the team', async () => {
-    const created = await admin.post('/team').send({ ...newManager, role: 'admin' })
-    expect(created.status).toBe(201)
-    expect(created.body.role).toBe('manager')
+  it('lists the admin as a member', async () => {
+    const { items } = (await admin.get('/members')).body
+    expect(items).toHaveLength(1)
+    expect(items[0]).toMatchObject({ login: 'admin', active: true })
+    // Asking again does not add the admin twice.
+    expect((await admin.get('/members')).body.items).toHaveLength(1)
+  })
 
-    const manager = api((await login(newManager.email)).body.token)
+  it('lets the admin make a member a manager who logs in with their email', async () => {
+    const sumon = await addMember('Sumon')
+    const made = await admin.post(`/members/${sumon.id}/manager`).send({ password: PASSWORD })
+    expect(made.status).toBe(201)
+    expect(made.body.login).toBe('manager')
+
+    const manager = api((await login('sumon@test.example')).body.token)
     expect((await manager.get('/members')).status).toBe(200)
-    expect((await manager.get('/team')).status).toBe(403)
     expect((await manager.put('/mess').send({ name: 'Mine now' })).status).toBe(403)
+    // A manager cannot assign other managers.
+    const arif = await addMember('Arif')
+    expect(
+      (await manager.post(`/members/${arif.id}/manager`).send({ password: PASSWORD })).status,
+    ).toBe(403)
   })
 
-  it('disables, resets and removes a manager', async () => {
-    const { user, token } = await makeManager(mess)
-    const path = `/team/${user._id}`
-
-    await admin.patch(path).send({ active: false })
-    expect((await api(token).get('/members')).status).toBe(401)
-
-    await admin.patch(path).send({ active: true, password: 'brand-new-password' })
-    expect((await login(user.email, 'brand-new-password')).status).toBe(200)
-
-    expect((await admin.delete(path)).status).toBe(204)
-    expect((await admin.get('/team')).body.items).toHaveLength(1)
+  it('allows at most two managers', async () => {
+    const [a, b, c] = [await addMember('A'), await addMember('B'), await addMember('C')]
+    for (const member of [a, b]) {
+      const made = await admin.post(`/members/${member.id}/manager`).send({ password: PASSWORD })
+      expect(made.status).toBe(201)
+    }
+    const third = await admin.post(`/members/${c.id}/manager`).send({ password: PASSWORD })
+    expect(third.status).toBe(409)
+    expect(third.body.error.message).toMatch(/at most 2 managers/)
   })
 
-  it('cannot change the admin or another mess', async () => {
+  it('needs an email address and a long enough password', async () => {
+    const old = await Member.create({ messId: mess._id, name: 'Old' })
+    const noEmail = await admin.post(`/members/${old.id}/manager`).send({ password: PASSWORD })
+    expect(noEmail.status).toBe(400)
+    const arif = await addMember('Arif')
+    const short = await admin.post(`/members/${arif.id}/manager`).send({ password: 'short' })
+    expect(short.status).toBe(400)
+  })
+
+  it('does not make an inactive member a manager', async () => {
+    const left = (
+      await admin.post('/members').send({ name: 'Left', email: 'left@test.example', active: false })
+    ).body
+    const made = await admin.post(`/members/${left.id}/manager`).send({ password: PASSWORD })
+    expect(made.status).toBe(400)
+    expect(made.body.error.message).toMatch(/inactive/)
+  })
+
+  it('sets a new password and takes the manager role away', async () => {
+    const sumon = await addMember('Sumon')
+    await admin.post(`/members/${sumon.id}/manager`).send({ password: PASSWORD })
+    const old = api((await login('sumon@test.example')).body.token)
+
+    const path = `/members/${sumon.id}/manager`
+    await admin.patch(path).send({ password: 'brand-new-password' })
+    expect((await old.get('/members')).status).toBe(401)
+    expect((await login('sumon@test.example', 'brand-new-password')).status).toBe(200)
+
+    const removed = await admin.delete(path)
+    expect(removed.body.login).toBeNull()
+    expect((await login('sumon@test.example', 'brand-new-password')).status).toBe(401)
+    expect((await admin.get('/members')).body.items.map((m) => m.name)).toContain('Sumon')
+  })
+
+  it('links managers made earlier, and keeps the admin and other messes safe', async () => {
+    const earlier = await makeManager(mess)
+    const { items } = (await admin.get('/members')).body
+    expect(items.map((m) => m.login).sort()).toEqual(['admin', 'manager'])
+
+    const self = items.find((m) => m.login === 'admin')
+    expect((await admin.delete(`/members/${self.id}`)).status).toBe(409)
+    expect(
+      (await admin.post(`/members/${self.id}/manager`).send({ password: PASSWORD })).status,
+    ).toBe(409)
+
     const other = await makeMess()
-    const theirs = await makeManager(other.mess)
-    const self = (await admin.get('/team')).body.items[0]
-    expect((await admin.delete(`/team/${self.id}`)).status).toBe(403)
-    expect((await admin.delete(`/team/${theirs.user._id}`)).status).toBe(404)
+    const theirs = (await api(other.token).get('/members')).body.items[0]
+    expect(
+      (await admin.post(`/members/${theirs.id}/manager`).send({ password: PASSWORD })).status,
+    ).toBe(404)
+
+    // Deleting a manager's member record ends their login too.
+    const manager = items.find((m) => m.login === 'manager')
+    expect((await admin.delete(`/members/${manager.id}`)).status).toBe(204)
+    expect((await api(earlier.token).get('/members')).status).toBe(401)
+  })
+
+  it('does not let a login email be changed from the members list', async () => {
+    const sumon = await addMember('Sumon')
+    await admin.post(`/members/${sumon.id}/manager`).send({ password: PASSWORD })
+    const changed = await admin
+      .put(`/members/${sumon.id}`)
+      .send({ name: 'Sumon', email: 'new@test.example' })
+    expect(changed.status).toBe(409)
+    const renamed = await admin
+      .put(`/members/${sumon.id}`)
+      .send({ name: 'Sumon Ali', email: 'sumon@test.example' })
+    expect(renamed.body.name).toBe('Sumon Ali')
   })
 
   it('updates the mess details but not its status or limit', async () => {

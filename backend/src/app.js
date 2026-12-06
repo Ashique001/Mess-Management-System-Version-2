@@ -18,7 +18,6 @@ import { membersRouter } from './routes/members.js'
 import { messRouter } from './routes/mess.js'
 import { platformRouter } from './routes/platform.js'
 import { reportsRouter } from './routes/reports.js'
-import { teamRouter } from './routes/team.js'
 import { ensureSuperAdmin } from './services/accounts.js'
 
 onConnect(ensureSuperAdmin)
@@ -66,9 +65,9 @@ app.use(
   reportsRouter,
 )
 
-// Only the mess admin manages managers and mess details.
+// Only the mess admin changes the mess details. (Managers are assigned from
+// the members list, see routes/members.js.)
 const messAdminOnly = [...messOnly, allow('admin')]
-app.use('/api/team', messAdminOnly, teamRouter)
 app.use('/api/mess', messAdminOnly, messRouter)
 
 // The platform owner.

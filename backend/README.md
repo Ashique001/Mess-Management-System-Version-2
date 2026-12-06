@@ -18,7 +18,7 @@ own records.
 | Role | Who | Can |
 |---|---|---|
 | Super admin | You, the platform owner | Approve, suspend and delete messes, set member limits, reset passwords. Cannot read a mess's meals or money through the API. |
-| Mess admin | The person who registered the mess | Everything a manager can, plus add and remove managers and edit mess details |
+| Mess admin | The person who registered the mess | Everything a manager can, plus assign managers and edit mess details |
 | Manager | Appointed by the mess admin | Members, deposits, market expenses, meals and reports |
 
 Mess **members** (the people who eat) are records, not logins.
@@ -27,7 +27,7 @@ Mess **members** (the people who eat) are records, not logins.
 
 1. A mess registers on the website. It starts as **pending**.
 2. The super admin approves it. It becomes **active**.
-3. The mess admin adds members and, if wanted, managers.
+3. The mess admin adds members (the admin is a member too) and can make up to two of them managers, choosing the password they log in with.
 
 The super admin can also create an active mess directly, and can suspend one at
 any time. Set `SIGNUP_AUTO_APPROVE=true` to skip step 2.
@@ -39,7 +39,7 @@ any time. Set `SIGNUP_AUTO_APPROVE=true` to skip step 2.
 - Reports include inactive members who have records in the period.
 - A member with meals or deposits cannot be deleted, only set to Inactive.
 - Each mess has a limit on active members (50 unless the super admin changes it)
-  and at most 10 managers.
+  and at most 2 managers.
 
 ## Try it without a database
 
@@ -166,10 +166,9 @@ Dates are `YYYY-MM-DD`. Amounts are in taka with up to two decimals.
 
 | Method and path | Body |
 |---|---|
-| `GET /team` | |
-| `POST /team` | `name, email, password` |
-| `PATCH /team/:userId` | `name?, active?, password?` |
-| `DELETE /team/:userId` | |
+| `POST /members/:id/manager` | `password`. Makes the member a manager; they log in with their email |
+| `PATCH /members/:id/manager` | `password`. Sets a new password |
+| `DELETE /members/:id/manager` | Takes the manager role away |
 | `PUT /mess` | `name, address?, phone?` |
 | `PUT /mess/member-password` | `password`. The one password shared with members; ends their logins |
 | `DELETE /mess/member-password` | Turns member login off |

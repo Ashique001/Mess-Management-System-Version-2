@@ -44,12 +44,14 @@ export const memberAccount = (member, mess) => ({
 
 export const sessionView = (user, mess) => ({ user: userView(user), mess: messView(mess) })
 
-export const memberView = (member) => ({
+/** `user` is the member's login, if they have one: gives `login` admin or manager. */
+export const memberView = (member, user = null) => ({
   id: String(member._id),
   name: member.name,
   email: member.email,
   phone: member.phone,
   active: member.active,
+  login: user?.role ?? null,
 })
 
 export const depositView = (deposit, member) => ({

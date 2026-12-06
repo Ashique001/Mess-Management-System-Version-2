@@ -9,10 +9,17 @@ const memberSchema = new mongoose.Schema(
     email: { type: String, default: '', trim: true, lowercase: true, maxlength: 254 },
     phone: { type: String, default: '', trim: true, maxlength: 20 },
     active: { type: Boolean, default: true },
+    // The login of this member, when they are the admin or an assigned manager.
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
   { timestamps: true },
 )
 
 memberSchema.index({ messId: 1, active: 1 })
+// One member per login.
+memberSchema.index(
+  { userId: 1 },
+  { unique: true, partialFilterExpression: { userId: { $type: 'objectId' } } },
+)
 
 export const Member = mongoose.model('Member', memberSchema)

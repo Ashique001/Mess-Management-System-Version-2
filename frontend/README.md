@@ -31,11 +31,11 @@ domain, add it to the Content-Security-Policy there.
 |---|---|
 | Visitor | Front page, log in, register a mess |
 | Super admin | All messes: approve, suspend, member limit, passwords, delete |
-| Mess admin | Everything a manager has, plus Team and Settings |
+| Mess admin | Everything a manager has, plus Settings, a Manager column in Members to assign managers, and the shared member password in My Account |
 | Member (shared password) | Monthly overview and My Account only |
 | Manager | Dashboard, members, deposits, market, meals, monthly overview, reports |
 
-Everyone who is logged in can change their own password.
+Admins, managers and the super admin can change their own password. Members use the one password the admin shares.
 
 A login ends by itself after 30 minutes without activity (set
 `VITE_IDLE_TIMEOUT_MINUTES` to change it) or when the token expires. Logging in
