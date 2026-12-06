@@ -83,6 +83,7 @@ export function AuthProvider({ children }) {
     }
     return {
       login: async (input) => start(await api.post('/auth/login', input)),
+      memberLogin: async (input) => start(await api.post('/auth/member-login', input)),
       register: async (input) => start(await api.post('/auth/register', input)),
       changePassword: async (input) => start(await api.post('/auth/change-password', input)),
       setMess: (mess) => setSession((current) => ({ ...current, mess })),

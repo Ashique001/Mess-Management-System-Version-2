@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../../auth/AuthContext.jsx'
 import { FormError } from '../../components/AuthShell.jsx'
@@ -32,17 +33,50 @@ function Aside() {
   )
 }
 
+const SECTIONS = [
+  { id: 'staff', label: 'Admin / Manager' },
+  { id: 'member', label: 'Member' },
+]
+
 export default function Login() {
-  const { login, expired } = useAuth()
+  const { login, memberLogin, expired } = useAuth()
+  const [section, setSection] = useState('staff')
+  const isMember = section === 'member'
   const form = useForm({ email: '', password: '' })
-  const { submit, busy, error } = useSubmit(() => login(form.values))
+  const { submit, busy, error } = useSubmit(() =>
+    isMember ? memberLogin(form.values) : login(form.values),
+  )
 
   return (
     <AuthLayout
       title="Log in"
-      subtitle="For mess admins, managers and the platform owner."
+      subtitle={
+        isMember
+          ? 'Use your email and the password your mess admin gave you.'
+          : 'For mess admins, managers and the platform owner.'
+      }
       aside={<Aside />}
     >
+      <div
+        role="tablist"
+        aria-label="Log in as"
+        className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-white/10 p-1"
+      >
+        {SECTIONS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={section === id}
+            className={`rounded-lg px-3 py-2 text-sm font-semibold ${
+              section === id ? 'bg-white/90 text-slate-900' : 'text-indigo-100 hover:bg-white/10'
+            }`}
+            onClick={() => setSection(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <form onSubmit={submit} noValidate>
         <FormError>
           {error || (expired && 'Your session has ended. Please log in again.')}
@@ -69,7 +103,9 @@ export default function Login() {
         </Link>
       </p>
       <p className="mt-5 border-t border-white/15 pt-4 text-center text-[13px] text-indigo-100/70 [@media(max-height:780px)]:mt-3 [@media(max-height:780px)]:pt-3">
-        Forgot your password? Ask your mess admin or the platform owner to set a new one.
+        {isMember
+          ? 'Forgot the password? Ask your mess admin.'
+          : 'Forgot your password? Ask your mess admin or the platform owner to set a new one.'}
       </p>
       {/* Only in development: the accounts of "npm run demo". */}
       {import.meta.env.DEV && (

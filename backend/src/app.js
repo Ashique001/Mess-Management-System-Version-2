@@ -58,7 +58,12 @@ app.use('/api/members', messOnly, membersRouter)
 app.use('/api/deposits', messOnly, depositsRouter)
 app.use('/api/expenses', messOnly, expensesRouter)
 app.use('/api/meals', messOnly, mealsRouter)
-app.use('/api/reports', messOnly, reportsRouter)
+// Members who log in with the shared password may only see the monthly overview.
+app.use(
+  '/api/reports',
+  [authenticate, allow('admin', 'manager', 'member'), requireActiveMess],
+  reportsRouter,
+)
 
 // Only the mess admin changes the mess details. (Managers are assigned from
 // the members list, see routes/members.js.)

@@ -15,6 +15,12 @@ const messSchema = new mongoose.Schema(
     transactionId: { type: String, default: '', trim: true, maxlength: 30 },
     // How many active members the mess may have. Set by the super admin.
     memberLimit: { type: Number, default: DEFAULT_MEMBER_LIMIT, min: 1 },
+    // The one password the admin shares with the members of the mess. Members
+    // log in with their own email and this password, and may only look.
+    memberPasswordSet: { type: Boolean, default: false },
+    memberPasswordHash: { type: String, default: '', select: false },
+    // Raising this number ends every login of the members.
+    memberTokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true },
 )

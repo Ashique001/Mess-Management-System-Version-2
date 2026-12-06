@@ -170,6 +170,8 @@ Dates are `YYYY-MM-DD`. Amounts are in taka with up to two decimals.
 | `PATCH /members/:id/manager` | `password`. Sets a new password |
 | `DELETE /members/:id/manager` | Takes the manager role away |
 | `PUT /mess` | `name, address?, phone?` |
+| `PUT /mess/member-password` | `password`. The one password shared with members; ends their logins |
+| `DELETE /mess/member-password` | Turns member login off |
 
 ### Super admin only
 
