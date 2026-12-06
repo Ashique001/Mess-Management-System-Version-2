@@ -32,7 +32,7 @@ export default function DataTable({
   const selectedRow = selectedKey != null ? rows.find((r) => rowKey(r) === selectedKey) : null
   const selectedGroup = selectedRow && groupKey ? groupKey(selectedRow) : null
   return (
-    <div className={`overflow-auto rounded-lg border border-slate-200 ${className}`}>
+    <div className={`overflow-x-auto rounded-lg border border-slate-200 ${className}`}>
       <table className="w-full border-collapse text-xs sm:text-sm">
         <thead>
           <tr>

@@ -16,7 +16,7 @@ beforeEach(async () => {
   manager = api((await makeManager(mess)).token)
 })
 
-const addMember = async (name = 'Arif', client = manager) =>
+const addMember = async (name = 'Arif', client = admin) =>
   (await client.post('/members').send({ name, email: 'member@test.example', phone: '017' })).body
 
 /** Names of the members who are not the admin or a manager. */
@@ -31,6 +31,15 @@ describe('access', () => {
   it('serves the admin and the manager', async () => {
     expect((await admin.get('/members')).status).toBe(200)
     expect((await manager.get('/members')).status).toBe(200)
+  })
+
+  it('lets a manager see the members but not change them', async () => {
+    const arif = await addMember()
+    expect((await manager.get('/members')).body.items.map((m) => m.name)).toContain('Arif')
+    const person = { name: 'Zara', email: 'zara@test.example' }
+    expect((await manager.post('/members').send(person)).status).toBe(403)
+    expect((await manager.put(`/members/${arif.id}`).send(person)).status).toBe(403)
+    expect((await manager.delete(`/members/${arif.id}`)).status).toBe(403)
   })
 
   it('keeps the super admin out of mess data', async () => {
@@ -53,44 +62,44 @@ describe('members', () => {
   it('adds, lists, changes and deletes', async () => {
     const zara = await addMember(' Zara ')
     await addMember('arif')
-    const list = await manager.get('/members')
+    const list = await admin.get('/members')
     expect(list.body.items.filter((m) => !m.login).map((m) => m.name)).toEqual(['arif', 'Zara'])
 
-    const changed = await manager.put(`/members/${zara.id}`).send({ name: 'Z', active: false })
+    const changed = await admin.put(`/members/${zara.id}`).send({ name: 'Z', active: false })
     expect(changed.body).toMatchObject({ name: 'Z', active: false, phone: '' })
 
-    expect((await manager.delete(`/members/${zara.id}`)).status).toBe(204)
-    expect((await manager.delete(`/members/${zara.id}`)).status).toBe(404)
-    expect((await manager.delete('/members/not-an-id')).status).toBe(404)
+    expect((await admin.delete(`/members/${zara.id}`)).status).toBe(204)
+    expect((await admin.delete(`/members/${zara.id}`)).status).toBe(404)
+    expect((await admin.delete('/members/not-an-id')).status).toBe(404)
   })
 
   it('needs a name', async () => {
-    const response = await manager.post('/members').send({ name: '  ', email: 'a@test.example' })
+    const response = await admin.post('/members').send({ name: '  ', email: 'a@test.example' })
     expect(response.status).toBe(400)
     expect(response.body.error.message).toBe('Please enter member name.')
   })
 
   it('needs an email for a new member', async () => {
-    const missing = await manager.post('/members').send({ name: 'A' })
+    const missing = await admin.post('/members').send({ name: 'A' })
     expect(missing.body.error.message).toBe('Please enter an email address.')
-    const wrong = await manager.post('/members').send({ name: 'A', email: 'nope' })
+    const wrong = await admin.post('/members').send({ name: 'A', email: 'nope' })
     expect(wrong.body.error.message).toBe('Please enter a valid email address.')
   })
 
   it('does not let an email be removed, but allows older members without one', async () => {
     const member = await addMember()
-    const removed = await manager.put(`/members/${member.id}`).send({ name: 'A', email: '' })
+    const removed = await admin.put(`/members/${member.id}`).send({ name: 'A', email: '' })
     expect(removed.status).toBe(400)
 
     const old = await Member.create({ messId: mess._id, name: 'Old' })
-    const edited = await manager.put(`/members/${old.id}`).send({ name: 'Older', email: '' })
+    const edited = await admin.put(`/members/${old.id}`).send({ name: 'Older', email: '' })
     expect(edited.body).toMatchObject({ name: 'Older', email: '' })
   })
 
   it('keeps members who have records', async () => {
     const member = await addMember()
     await manager.post('/deposits').send({ memberId: member.id, date: '2026-11-01', amount: '10' })
-    const response = await manager.delete(`/members/${member.id}`)
+    const response = await admin.delete(`/members/${member.id}`)
     expect(response.status).toBe(409)
     expect(response.body.error.message).toContain('Inactive')
   })
@@ -361,7 +370,7 @@ describe('tenant isolation', () => {
 
   it('ignores a messId sent by the client', async () => {
     const other = await makeMess()
-    await manager
+    await admin
       .post('/members')
       .send({ name: 'Mine', email: 'mine@test.example', messId: String(other.mess._id) })
     expect(await namesOf(api(other.token))).toEqual([])
