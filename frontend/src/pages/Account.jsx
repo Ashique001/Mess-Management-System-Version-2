@@ -78,9 +78,9 @@ function MemberPasswordForm() {
     <Card as="form" onSubmit={submit} noValidate padding="p-5 sm:p-6">
       <SectionTitle>MEMBER PASSWORD</SectionTitle>
       <p className="mb-3.5 max-w-[70ch] text-[13px] text-slate-500">
-        Share this one password with the members of your mess. They log in under Member with their
-        own email (the one saved in Members) and this password, and can only see the Monthly
-        Overview and their account. Changing it logs every member out.{' '}
+        Share this one password with the members of your mess. They log in on the normal login page
+        with their own email (the one saved in Members) and this password, and can only see the
+        Monthly Overview and their account. Changing it logs every member out.{' '}
         <strong>{mess.memberPasswordSet ? 'A password is set.' : 'No password is set yet.'}</strong>
       </p>
       <FormError>{error}</FormError>
