@@ -34,7 +34,7 @@ export default function DailySheet({ members, days, mealCount }) {
   }
 
   return (
-    <div className="max-h-[65vh] overflow-auto rounded-lg border border-slate-200">
+    <div className="overflow-x-auto rounded-lg border border-slate-200">
       <table className="w-full border-separate border-spacing-0 text-xs sm:text-sm">
         <thead>
           <tr>
@@ -57,7 +57,11 @@ export default function DailySheet({ members, days, mealCount }) {
           {days.map((day) => {
             const selected = day.date === selectedDate
             return (
-              <tr key={day.date} className="cursor-pointer" onClick={() => setSelectedDate(day.date)}>
+              <tr
+                key={day.date}
+                className="cursor-pointer"
+                onClick={() => setSelectedDate(day.date)}
+              >
                 <th
                   scope="row"
                   className={`${CELL} sticky left-0 z-1 text-left font-semibold ${selected ? SELECTED : 'bg-slate-50'}`}
@@ -74,7 +78,9 @@ export default function DailySheet({ members, days, mealCount }) {
                     </td>
                   )),
                 )}
-                <td className={`${CELL} font-bold ${selected ? SELECTED : 'bg-indigo-50 text-blue-700'}`}>
+                <td
+                  className={`${CELL} font-bold ${selected ? SELECTED : 'bg-indigo-50 text-blue-700'}`}
+                >
                   {day.total}
                 </td>
               </tr>
