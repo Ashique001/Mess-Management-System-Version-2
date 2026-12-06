@@ -1,5 +1,8 @@
 // Small building blocks shared by the pages. All styling is Tailwind.
 
+import { CalendarDays } from 'lucide-react'
+import { formatDate } from '../lib/format.js'
+
 const BUTTONS = {
   blue: 'bg-blue-600 text-white',
   green: 'bg-emerald-700 text-white',
@@ -65,7 +68,35 @@ export function Hint({ children, className = 'mb-2.5' }) {
 const CONTROL =
   'min-h-10 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm'
 
+/**
+ * A date field that always reads day-month-year. The browser's own date input
+ * follows the computer's language, so it sits invisibly on top, for the
+ * calendar and the keyboard, while this shows the date in our pattern.
+ */
+function DateInput({ className, value, ...props }) {
+  return (
+    <span className={`relative inline-block ${className}`}>
+      <input
+        type="date"
+        value={value}
+        onClick={(event) => event.currentTarget.showPicker?.()}
+        className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
+        {...props}
+      />
+      <span
+        className={`${CONTROL} flex w-full items-center justify-between gap-2 peer-focus-visible:outline-2 peer-focus-visible:outline-blue-500 peer-disabled:opacity-60`}
+      >
+        <span className={value ? '' : 'text-slate-400'}>
+          {value ? formatDate(value) : 'dd-mm-yyyy'}
+        </span>
+        <CalendarDays aria-hidden="true" size={16} className="text-slate-500" />
+      </span>
+    </span>
+  )
+}
+
 export function Input({ className = 'w-full', ...props }) {
+  if (props.type === 'date') return <DateInput className={className} {...props} />
   return <input className={`${CONTROL} ${className}`} {...props} />
 }
 

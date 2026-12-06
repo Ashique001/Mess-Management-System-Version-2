@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   dayCount,
   formatDate,
+  formatDateTime,
   formatMoney,
   initials,
   isValidDate,
@@ -27,6 +28,7 @@ describe('format', () => {
 
   it('shows dates and money', () => {
     expect(formatDate('2026-11-05')).toBe('05-11-2026')
+    expect(formatDate('')).toBe('')
     expect(formatMoney(1234.5)).toBe('৳ 1,234.50')
     expect(formatMoney(-0.001)).toBe('৳ 0.00')
   })
@@ -37,5 +39,12 @@ describe('initials', () => {
     expect(initials('Platform Owner')).toBe('PO')
     expect(initials('Rahim (Admin)')).toBe('RA')
     expect(initials('karim')).toBe('K')
+  })
+})
+
+describe('formatDateTime', () => {
+  it('writes day-month-year and the time', () => {
+    expect(formatDateTime(new Date(2026, 10, 5, 9, 7))).toBe('05-11-2026 09:07')
+    expect(formatDateTime(null)).toBe('—')
   })
 })

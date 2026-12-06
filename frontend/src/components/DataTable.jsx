@@ -87,7 +87,7 @@ export default function DataTable({
                       className={`${column.wrap ? 'min-w-18 sm:min-w-28' : 'whitespace-nowrap'} ${cellClass(column)} ${span > 1 ? 'align-middle' : ''} ${tone}`}
                     >
                       {column.marksSelection && key === selectedKey ? (
-                        <span className="underline decoration-red-500 decoration-2 underline-offset-4">
+                        <span className="underline decoration-wavy decoration-red-500 decoration-2 underline-offset-4">
                           {content}
                         </span>
                       ) : (
