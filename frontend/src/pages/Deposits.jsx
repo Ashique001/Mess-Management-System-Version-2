@@ -26,7 +26,7 @@ const COLUMNS = [
     // One cell for all of the member's deposits.
     span: (d) => d.memberCount ?? 0,
   },
-  { key: 'date', label: 'Date', render: (d) => formatDate(d.date) },
+  { key: 'date', label: 'Date', marksSelection: true, render: (d) => formatDate(d.date) },
   { key: 'amount', label: 'Amount', align: 'right', render: (d) => formatMoney(d.amount) },
   {
     key: 'memberTotal',

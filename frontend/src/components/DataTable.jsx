@@ -1,21 +1,17 @@
-import { useState } from "react";
+import { useState } from 'react'
 
-const ALIGN = { right: "text-right", center: "text-center" };
+const ALIGN = { right: 'text-right', center: 'text-center' }
 
 const CELL =
-  "border-b border-slate-300 px-3 py-2.5 max-sm:px-1.5 max-sm:first:pl-2 max-sm:last:pr-2";
+  'border-b border-slate-300 px-3 py-2.5 max-sm:px-1.5 max-sm:first:pl-2 max-sm:last:pr-2'
 
 const cellClass = (column) =>
-  [
-    CELL,
-    ALIGN[column.align] ?? "text-left",
-    column.hideSmall && "max-sm:hidden",
-  ]
+  [CELL, ALIGN[column.align] ?? 'text-left', column.hideSmall && 'max-sm:hidden']
     .filter(Boolean)
-    .join(" ");
+    .join(' ')
 
 /**
- * A table. `columns` is [{ key, label, align?, wrap?, hideSmall?, render?, span? }].
+ * A table. `columns` is [{ key, label, align?, wrap?, hideSmall?, render?, span?, marksSelection? }].
  * When `onRowClick` is given, rows can be selected by click or keyboard.
  * `footer` is a totals row: [{ key, content, align?, colSpan? }].
  * `groupKey(row)` makes rows with the same key highlight together, on hover
@@ -27,19 +23,16 @@ export default function DataTable({
   rowKey = (row) => row.id,
   selectedKey,
   onRowClick,
-  emptyText = "No records yet.",
+  emptyText = 'No records yet.',
   footer,
   groupKey,
-  className = "",
+  className = '',
 }) {
-  const [hovered, setHovered] = useState(null);
-  const selectedRow =
-    selectedKey != null ? rows.find((r) => rowKey(r) === selectedKey) : null;
-  const selectedGroup = selectedRow && groupKey ? groupKey(selectedRow) : null;
+  const [hovered, setHovered] = useState(null)
+  const selectedRow = selectedKey != null ? rows.find((r) => rowKey(r) === selectedKey) : null
+  const selectedGroup = selectedRow && groupKey ? groupKey(selectedRow) : null
   return (
-    <div
-      className={`overflow-auto rounded-lg border border-slate-200 ${className}`}
-    >
+    <div className={`overflow-auto rounded-lg border border-slate-200 ${className}`}>
       <table className="w-full border-collapse text-xs sm:text-sm">
         <thead>
           <tr>
@@ -56,17 +49,16 @@ export default function DataTable({
         </thead>
         <tbody className="[&>tr:last-child>td]:border-b-0">
           {rows.map((row) => {
-            const key = rowKey(row);
-            const group = groupKey ? groupKey(row) : key;
+            const key = rowKey(row)
+            const group = groupKey ? groupKey(row) : key
             const selected =
-              selectedKey != null &&
-              (groupKey ? group === selectedGroup : key === selectedKey);
-            const hover = onRowClick && group === hovered;
-            const tone = selected ? "bg-blue-100" : hover ? "bg-slate-50" : "";
+              selectedKey != null && (groupKey ? group === selectedGroup : key === selectedKey)
+            const hover = onRowClick && group === hovered
+            const tone = selected ? 'bg-blue-100' : hover ? 'bg-slate-50' : ''
             return (
               <tr
                 key={key}
-                className={`${onRowClick ? "cursor-pointer" : ""} ${tone}`}
+                className={`${onRowClick ? 'cursor-pointer' : ''} ${tone}`}
                 onMouseEnter={() => setHovered(group)}
                 onMouseLeave={() => setHovered(null)}
                 aria-selected={onRowClick ? selected : undefined}
@@ -75,9 +67,9 @@ export default function DataTable({
                 onKeyDown={
                   onRowClick &&
                   ((event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      onRowClick(row);
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      onRowClick(row)
                     }
                   })
                 }
@@ -85,27 +77,31 @@ export default function DataTable({
                 {columns.map((column) => {
                   // A column with `span` joins cells of several rows into one;
                   // `span(row)` is the row count, or 0 where the cell is covered.
-                  const span = column.span ? column.span(row) : 1;
-                  if (span === 0) return null;
+                  const span = column.span ? column.span(row) : 1
+                  if (span === 0) return null
+                  const content = column.render ? column.render(row) : row[column.key]
                   return (
                     <td
                       key={column.key}
                       rowSpan={span > 1 ? span : undefined}
-                      className={`${column.wrap ? "min-w-18 sm:min-w-28" : "whitespace-nowrap"} ${cellClass(column)} ${span > 1 ? "align-middle" : ""} ${tone}`}
+                      className={`${column.wrap ? 'min-w-18 sm:min-w-28' : 'whitespace-nowrap'} ${cellClass(column)} ${span > 1 ? 'align-middle' : ''} ${tone}`}
                     >
-                      {column.render ? column.render(row) : row[column.key]}
+                      {column.marksSelection && key === selectedKey ? (
+                        <span className="underline decoration-red-500 decoration-2 underline-offset-4">
+                          {content}
+                        </span>
+                      ) : (
+                        content
+                      )}
                     </td>
-                  );
+                  )
                 })}
               </tr>
-            );
+            )
           })}
           {rows.length === 0 && (
             <tr>
-              <td
-                colSpan={columns.length}
-                className="px-3 py-7 text-center text-slate-500"
-              >
+              <td colSpan={columns.length} className="px-3 py-7 text-center text-slate-500">
                 {emptyText}
               </td>
             </tr>
@@ -118,7 +114,7 @@ export default function DataTable({
                 <td
                   key={cell.key}
                   colSpan={cell.colSpan}
-                  className={`sticky bottom-0 border-t border-blue-200 bg-blue-50 px-3 py-3 font-bold text-blue-700 max-sm:px-1.5 ${ALIGN[cell.align] ?? "text-left"}`}
+                  className={`sticky bottom-0 border-t border-blue-200 bg-blue-50 px-3 py-3 font-bold text-blue-700 max-sm:px-1.5 ${ALIGN[cell.align] ?? 'text-left'}`}
                 >
                   {cell.content}
                 </td>
@@ -128,5 +124,5 @@ export default function DataTable({
         )}
       </table>
     </div>
-  );
+  )
 }
