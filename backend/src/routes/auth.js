@@ -79,41 +79,45 @@ authRouter.post('/register', signupLimit, async (req, res) => {
   startSession(res, user, mess, 201)
 })
 
-authRouter.post('/login', loginLimitByVisitor, loginLimitByAccount, async (req, res) => {
-  const input = validate(loginSchema, req.body)
-  const user = await User.findOne({ email: input.email }).select('+passwordHash')
-  if (!(await verifyPassword(input.password, user?.passwordHash))) {
-    throw new AppError(401, 'Email or password is incorrect.', 'INVALID_LOGIN')
-  }
-  if (!user.active) throw forbidden('This account has been disabled.', 'ACCOUNT_DISABLED')
-
-  user.lastLoginAt = new Date()
-  await user.save()
-  const mess = user.messId ? await Mess.findById(user.messId) : null
-  startSession(res, user, mess)
-})
-
 /**
- * A member logs in with their own email and the password the admin shares with
- * the whole mess. Admins and managers use the normal login.
+ * A member's login: their own email and the password the admin shares with the
+ * whole mess. Returns the member and mess, or null. Admins and managers have
+ * accounts of their own and never come here.
  */
-authRouter.post('/member-login', loginLimitByVisitor, loginLimitByAccount, async (req, res) => {
-  const input = validate(loginSchema, req.body)
+async function findMemberLogin({ email, password }) {
   // The same email may be a member of more than one mess.
-  const members = await Member.find({ email: input.email, active: true, userId: null })
-  const invalid = new AppError(401, 'Email or password is incorrect.', 'INVALID_LOGIN')
+  const members = await Member.find({ email, active: true, userId: null })
   for (const member of members) {
     const mess = await Mess.findById(member.messId).select('+memberPasswordHash')
     if (!mess?.memberPasswordSet) continue
-    if (!(await verifyPassword(input.password, mess.memberPasswordHash))) continue
+    if (!(await verifyPassword(password, mess.memberPasswordHash))) continue
     if (mess.status !== 'active') {
       throw forbidden('Your mess is not active. Please ask your mess admin.', 'MESS_SUSPENDED')
     }
-    return startSession(res, memberAccount(member, mess), mess)
+    return { member, mess }
   }
-  // Takes as long as a real check, so the time does not show whether the email exists.
-  await verifyPassword(input.password, undefined)
-  throw invalid
+  return null
+}
+
+/**
+ * One login for everyone: an account's own password first (super admin, admin,
+ * manager), otherwise a member's email with the shared mess password.
+ */
+authRouter.post('/login', loginLimitByVisitor, loginLimitByAccount, async (req, res) => {
+  const input = validate(loginSchema, req.body)
+  const user = await User.findOne({ email: input.email }).select('+passwordHash')
+  if (await verifyPassword(input.password, user?.passwordHash)) {
+    if (!user.active) throw forbidden('This account has been disabled.', 'ACCOUNT_DISABLED')
+
+    user.lastLoginAt = new Date()
+    await user.save()
+    const mess = user.messId ? await Mess.findById(user.messId) : null
+    return startSession(res, user, mess)
+  }
+
+  const found = await findMemberLogin(input)
+  if (found) return startSession(res, memberAccount(found.member, found.mess), found.mess)
+  throw new AppError(401, 'Email or password is incorrect.', 'INVALID_LOGIN')
 })
 
 authRouter.get('/me', authenticate, (req, res) => {

@@ -143,6 +143,8 @@ export default function Members() {
         emptyForm={emptyForm}
         toForm={toForm}
         columns={columns}
+        // Managers can see the members but only the admin changes them.
+        readOnly={!isAdmin}
         query={query}
         onAdd={(form) => api.post('/members', toInput(form))}
         onUpdate={(id, form) => api.put(`/members/${id}`, toInput(form))}

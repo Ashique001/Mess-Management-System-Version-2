@@ -34,6 +34,8 @@ export default function CrudPage({
   onUpdate,
   onDelete,
   renderFields,
+  // Only show the list: no form, and rows cannot be selected.
+  readOnly = false,
 }) {
   const { notify, confirm } = useFeedback()
   const [form, setForm] = useState(emptyForm)
@@ -112,45 +114,49 @@ export default function CrudPage({
       <PageHeader icon={icon} title={title} />
       <div
         ref={topRef}
-        className="grid scroll-mt-19 grid-cols-[minmax(0,1fr)] items-start gap-4.5 wide:grid-cols-[330px_minmax(0,1fr)]"
+        className={`grid scroll-mt-19 grid-cols-[minmax(0,1fr)] items-start gap-4.5 ${
+          readOnly ? '' : 'wide:grid-cols-[330px_minmax(0,1fr)]'
+        }`}
       >
-        <Card as="form" onSubmit={handleAdd} noValidate>
-          <SectionTitle>{formTitle}</SectionTitle>
-          {/* Locked while saving, so nothing typed meanwhile gets cleared. */}
-          <fieldset disabled={busy} className="min-w-0">
-            {renderFields({ form, setField })}
-          </fieldset>
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button type="submit" variant={addTone} disabled={busy}>
-              {addLabel}
-            </Button>
-            <Button variant="grey" onClick={handleUpdate} disabled={busy}>
-              Update
-            </Button>
-            <Button variant="danger" onClick={handleDelete} disabled={busy}>
-              Delete
-            </Button>
-            <Button variant="plain" onClick={clear} disabled={busy}>
-              Clear
-            </Button>
-          </div>
-        </Card>
+        {!readOnly && (
+          <Card as="form" onSubmit={handleAdd} noValidate>
+            <SectionTitle>{formTitle}</SectionTitle>
+            {/* Locked while saving, so nothing typed meanwhile gets cleared. */}
+            <fieldset disabled={busy} className="min-w-0">
+              {renderFields({ form, setField })}
+            </fieldset>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Button type="submit" variant={addTone} disabled={busy}>
+                {addLabel}
+              </Button>
+              <Button variant="grey" onClick={handleUpdate} disabled={busy}>
+                Update
+              </Button>
+              <Button variant="danger" onClick={handleDelete} disabled={busy}>
+                Delete
+              </Button>
+              <Button variant="plain" onClick={clear} disabled={busy}>
+                Clear
+              </Button>
+            </div>
+          </Card>
+        )}
 
         <Card>
           <SectionTitle>{listTitle}</SectionTitle>
-          <Hint>Select a row to edit or delete it.</Hint>
+          {!readOnly && <Hint>Select a row to edit or delete it.</Hint>}
           {toolbar}
           <Loaded query={query}>
             {({ items }) => (
               <DataTable
                 // A totals row sits right under the last record.
-                className={`max-h-[70vh] wide:max-h-[calc(100vh-290px)] ${footer ? '' : 'min-h-56'}`}
+                className={footer ? '' : 'min-h-56'}
                 columns={columns}
                 rows={arrange(items)}
                 footer={footer?.(items)}
                 groupKey={groupKey}
                 selectedKey={selected?.id}
-                onRowClick={select}
+                onRowClick={readOnly ? undefined : select}
               />
             )}
           </Loaded>

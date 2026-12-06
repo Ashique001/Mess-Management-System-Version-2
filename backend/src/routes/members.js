@@ -53,14 +53,15 @@ membersRouter.get('/', async (req, res) => {
   res.json({ items: members.map((m) => memberView(m, byId.get(String(m.userId)))) })
 })
 
-membersRouter.post('/', async (req, res) => {
+// Managers can see the members; only the admin changes them.
+membersRouter.post('/', allow('admin'), async (req, res) => {
   const input = validate(newMemberSchema, req.body)
   if (input.active) await checkLimit(req.mess)
   const member = await Member.create({ ...input, messId: req.mess._id })
   res.status(201).json(memberView(member))
 })
 
-membersRouter.put('/:id', async (req, res) => {
+membersRouter.put('/:id', allow('admin'), async (req, res) => {
   const member = await findOwned(Member, req.params.id, req.mess, NOT_FOUND)
   const input = validate(changedMemberSchema, req.body)
   if (input.email === '' && member.email) throw badRequest('Please enter an email address.')
@@ -130,7 +131,7 @@ membersRouter.delete('/:id/manager', allow('admin'), async (req, res) => {
   res.json(memberView(member))
 })
 
-membersRouter.delete('/:id', async (req, res) => {
+membersRouter.delete('/:id', allow('admin'), async (req, res) => {
   const member = await findOwned(Member, req.params.id, req.mess, NOT_FOUND)
   const user = await loginOf(member)
   if (user?.role === 'admin') throw conflict('The admin cannot be deleted.')

@@ -18,7 +18,7 @@ beforeEach(async () => {
 })
 
 const memberLogin = (email, password = SHARED) =>
-  api().post('/auth/member-login').send({ email, password })
+  api().post('/auth/login').send({ email, password })
 
 describe('the shared member password', () => {
   it('is set by the admin only, and never shown', async () => {
