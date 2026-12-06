@@ -1,6 +1,6 @@
 const ALIGN = { right: 'text-right', center: 'text-center' }
 
-const CELL = 'border-b border-slate-200 px-3 py-2.5 max-sm:px-1.5 max-sm:first:pl-2 max-sm:last:pr-2'
+const CELL = 'border-b border-slate-300 px-3 py-2.5 max-sm:px-1.5 max-sm:first:pl-2 max-sm:last:pr-2'
 
 const cellClass = (column) =>
   [
