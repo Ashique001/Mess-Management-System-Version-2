@@ -12,7 +12,7 @@ const cellClass = (column) =>
     .join(' ')
 
 /**
- * A table. `columns` is [{ key, label, align?, wrap?, hideSmall?, render? }].
+ * A table. `columns` is [{ key, label, align?, wrap?, hideSmall?, render?, span? }].
  * When `onRowClick` is given, rows can be selected by click or keyboard.
  * `footer` is a totals row: [{ key, content, align?, colSpan? }].
  */
@@ -64,14 +64,21 @@ export default function DataTable({
                   })
                 }
               >
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className={`${column.wrap ? 'min-w-18 sm:min-w-28' : 'whitespace-nowrap'} ${cellClass(column)}`}
-                  >
-                    {column.render ? column.render(row) : row[column.key]}
-                  </td>
-                ))}
+                {columns.map((column) => {
+                  // A column with `span` joins cells of several rows into one;
+                  // `span(row)` is the row count, or 0 where the cell is covered.
+                  const span = column.span ? column.span(row) : 1
+                  if (span === 0) return null
+                  return (
+                    <td
+                      key={column.key}
+                      rowSpan={span > 1 ? span : undefined}
+                      className={`${column.wrap ? 'min-w-18 sm:min-w-28' : 'whitespace-nowrap'} ${cellClass(column)} ${span > 1 ? 'align-middle' : ''}`}
+                    >
+                      {column.render ? column.render(row) : row[column.key]}
+                    </td>
+                  )
+                })}
               </tr>
             )
           })}
