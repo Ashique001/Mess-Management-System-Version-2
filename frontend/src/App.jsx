@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx'
 import AuthShell from './components/AuthShell.jsx'
 import { FeedbackProvider } from './components/Feedback.jsx'
@@ -25,18 +25,6 @@ import PlatformDashboard from './pages/platform/PlatformDashboard.jsx'
 import Pricing from './pages/Pricing.jsx'
 import Reports from './pages/Reports.jsx'
 
-/** Sends a visitor to the login page, remembering where they wanted to go. */
-function ToLogin() {
-  const location = useLocation()
-  return <Navigate to="/login" replace state={{ from: location.pathname }} />
-}
-
-/** After logging in: on to the page that was asked for. */
-function AfterLogin() {
-  const location = useLocation()
-  return <Navigate to={location.state?.from ?? '/'} replace />
-}
-
 function AppRoutes() {
   const { status, user, mess, error, refresh, logout } = useAuth()
 
@@ -60,7 +48,7 @@ function AppRoutes() {
         <Route path="pricing" element={<Pricing />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
-        <Route path="*" element={<ToLogin />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     )
   }
@@ -70,7 +58,8 @@ function AppRoutes() {
   return (
     // A new key per account clears everything the previous one left on screen.
     <Routes key={user.id}>
-      <Route path="login" element={<AfterLogin />} />
+      {/* Logging in always starts at the first page. */}
+      <Route path="login" element={<Navigate to="/" replace />} />
       <Route path="register" element={<Navigate to="/" replace />} />
       <Route element={<Layout />}>
         <Route path="account" element={<Account />} />
