@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   Settings,
   ShoppingCart,
-  UserCog,
   Users,
   UtensilsCrossed,
   Wallet,
@@ -32,7 +31,6 @@ const MESS_PAGES = [
 ]
 
 const ADMIN_PAGES = [
-  { to: '/team', icon: UserCog, label: 'Team' },
   { to: '/settings', icon: Settings, label: 'Settings' },
 ]
 

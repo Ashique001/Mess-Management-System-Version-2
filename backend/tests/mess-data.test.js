@@ -19,6 +19,10 @@ beforeEach(async () => {
 const addMember = async (name = 'Arif', client = manager) =>
   (await client.post('/members').send({ name, email: 'member@test.example', phone: '017' })).body
 
+/** Names of the members who are not the admin or a manager. */
+const namesOf = async (client) =>
+  (await client.get('/members')).body.items.filter((m) => !m.login).map((m) => m.name)
+
 describe('access', () => {
   it('needs a login', async () => {
     expect((await api().get('/members')).status).toBe(401)
@@ -50,7 +54,7 @@ describe('members', () => {
     const zara = await addMember(' Zara ')
     await addMember('arif')
     const list = await manager.get('/members')
-    expect(list.body.items.map((m) => m.name)).toEqual(['arif', 'Zara'])
+    expect(list.body.items.filter((m) => !m.login).map((m) => m.name)).toEqual(['arif', 'Zara'])
 
     const changed = await manager.put(`/members/${zara.id}`).send({ name: 'Z', active: false })
     expect(changed.body).toMatchObject({ name: 'Z', active: false, phone: '' })
@@ -85,9 +89,7 @@ describe('members', () => {
 
   it('keeps members who have records', async () => {
     const member = await addMember()
-    await manager
-      .post('/deposits')
-      .send({ memberId: member.id, date: '2026-11-01', amount: '10' })
+    await manager.post('/deposits').send({ memberId: member.id, date: '2026-11-01', amount: '10' })
     const response = await manager.delete(`/members/${member.id}`)
     expect(response.status).toBe(409)
     expect(response.body.error.message).toContain('Inactive')
@@ -96,9 +98,13 @@ describe('members', () => {
   it('enforces the limit on active members', async () => {
     const small = api((await makeMess({ memberLimit: 1 })).token)
     const first = await addMember('One', small)
-    expect((await small.post('/members').send({ name: 'Two', email: 'two@test.example' })).status).toBe(409)
+    expect(
+      (await small.post('/members').send({ name: 'Two', email: 'two@test.example' })).status,
+    ).toBe(409)
 
-    const inactive = await small.post('/members').send({ name: 'Two', email: 'two@test.example', active: false })
+    const inactive = await small
+      .post('/members')
+      .send({ name: 'Two', email: 'two@test.example', active: false })
     expect(inactive.status).toBe(201)
     const activate = await small
       .put(`/members/${inactive.body.id}`)
@@ -227,9 +233,7 @@ describe('meals', () => {
 
   it.each([-1, 1.5, 51, '2'])('rejects %s guest meals', async (guestLunch) => {
     const member = await addMember()
-    const response = await save([
-      { memberId: member.id, lunch: true, dinner: true, guestLunch },
-    ])
+    const response = await save([{ memberId: member.id, lunch: true, dinner: true, guestLunch }])
     expect(response.status).toBe(400)
   })
 
@@ -246,19 +250,13 @@ describe('meals', () => {
 describe('reports', () => {
   beforeEach(async () => {
     const member = await addMember()
-    await manager
-      .post('/deposits')
-      .send({ memberId: member.id, date: '2026-11-01', amount: 500 })
-    await manager
-      .post('/expenses')
-      .send({ date: '2026-11-02', amount: 300, description: 'Rice' })
+    await manager.post('/deposits').send({ memberId: member.id, date: '2026-11-01', amount: 500 })
+    await manager.post('/expenses').send({ date: '2026-11-02', amount: 300, description: 'Rice' })
     await manager
       .put('/meals/2026-11-02')
       .send({ entries: [{ memberId: member.id, lunch: true, dinner: true }] })
     // Outside the reported period.
-    await manager
-      .post('/expenses')
-      .send({ date: '2026-10-31', amount: 90, description: 'Eggs' })
+    await manager.post('/expenses').send({ date: '2026-10-31', amount: 90, description: 'Eggs' })
   })
 
   const range = 'from=2026-11-01&to=2026-11-30'
@@ -330,12 +328,15 @@ describe('tenant isolation', () => {
     const outsider = api((await makeMess()).token)
     const range = 'from=2026-11-01&to=2026-11-30'
 
-    expect((await outsider.get('/members')).body.items).toEqual([])
+    expect(await namesOf(outsider)).toEqual([])
     expect((await outsider.get('/deposits')).body.total).toBe(0)
     expect((await outsider.get('/expenses')).body.total).toBe(0)
-    expect((await outsider.get('/meals/2026-11-01')).body.members).toEqual([])
+    const seen = (await outsider.get('/meals/2026-11-01')).body.members
+    expect(seen.filter((m) => !m.login && m.name === 'Private')).toEqual([])
+    expect(seen.every((m) => !m.lunch && !m.dinner)).toBe(true)
     expect((await outsider.get('/reports/dashboard')).body.totalMeals).toBe(0)
-    expect((await outsider.get(`/reports/settlement?${range}`)).body.rows).toEqual([])
+    const settled = (await outsider.get(`/reports/settlement?${range}`)).body.rows
+    expect(settled.every((row) => row.deposit === 0 && row.meals === 0)).toBe(true)
     expect((await outsider.get(`/reports/monthly?${range}`)).body.mealCount).toBe(0)
 
     // Knowing an id is not enough to change or delete it.
@@ -360,7 +361,9 @@ describe('tenant isolation', () => {
 
   it('ignores a messId sent by the client', async () => {
     const other = await makeMess()
-    await manager.post('/members').send({ name: 'Mine', email: 'mine@test.example', messId: String(other.mess._id) })
-    expect((await api(other.token).get('/members')).body.items).toEqual([])
+    await manager
+      .post('/members')
+      .send({ name: 'Mine', email: 'mine@test.example', messId: String(other.mess._id) })
+    expect(await namesOf(api(other.token))).toEqual([])
   })
 })

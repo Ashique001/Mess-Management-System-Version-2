@@ -7,7 +7,6 @@ import { ErrorState, Loading } from './components/State.jsx'
 import { Button } from './components/ui.jsx'
 import Account from './pages/Account.jsx'
 import Settings from './pages/admin/Settings.jsx'
-import Team from './pages/admin/Team.jsx'
 import Login from './pages/auth/Login.jsx'
 import MessStatus from './pages/auth/MessStatus.jsx'
 import Register from './pages/auth/Register.jsx'
@@ -82,7 +81,6 @@ function AppRoutes() {
             <Route path="reports" element={<Reports />} />
             {user.role === 'admin' && (
               <>
-                <Route path="team" element={<Team />} />
                 <Route path="settings" element={<Settings />} />
               </>
             )}

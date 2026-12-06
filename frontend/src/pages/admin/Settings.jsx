@@ -14,7 +14,7 @@ import { api } from '../../lib/api.js'
 import { formatDate, toIso } from '../../lib/format.js'
 
 // The same limit as the server's.
-const MAX_MANAGERS = 10
+const MAX_MANAGERS = 2
 
 /** How much of a limit is used, as text and a bar. */
 function Usage({ label, used, limit }) {
@@ -42,7 +42,6 @@ function Usage({ label, used, limit }) {
 
 function Overview({ mess }) {
   const members = useApi('/members')
-  const team = useApi('/team')
 
   return (
     <DetailsCard
@@ -64,7 +63,7 @@ function Overview({ mess }) {
         />
         <Usage
           label="Managers"
-          used={team.data?.items.filter((u) => u.role === 'manager').length}
+          used={members.data?.items.filter((m) => m.login === 'manager').length}
           limit={MAX_MANAGERS}
         />
       </div>

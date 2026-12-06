@@ -1,4 +1,4 @@
-// Lets an admin set a new password for someone else.
+// Lets an admin set a password for someone else.
 
 import { useEffect, useRef } from 'react'
 import { useForm } from '../hooks/useForm.js'
@@ -6,7 +6,14 @@ import { useSubmit } from '../hooks/useSubmit.js'
 import { FormError } from './AuthShell.jsx'
 import { Button, Field, Input } from './ui.jsx'
 
-export default function PasswordDialog({ user, onSave, onClose }) {
+export default function PasswordDialog({
+  user,
+  onSave,
+  onClose,
+  title = `New password for ${user.name}`,
+  note = 'Their current logins will end. Give them the new password privately.',
+  action = 'Set password',
+}) {
   const ref = useRef(null)
   const form = useForm({ password: '' })
   const { submit, busy, error } = useSubmit(() => onSave(form.values.password))
@@ -26,12 +33,10 @@ export default function PasswordDialog({ user, onSave, onClose }) {
       }}
     >
       <form onSubmit={submit} noValidate>
-        <h2 className="text-lg font-bold">New password for {user.name}</h2>
-        <p className="mb-4 text-[13px] text-slate-500">
-          Their current logins will end. Give them the new password privately.
-        </p>
+        <h2 className="text-lg font-bold">{title}</h2>
+        <p className="mb-4 text-[13px] text-slate-500">{note}</p>
         <FormError>{error}</FormError>
-        <Field label="New password (8+ characters):">
+        <Field label="Password (8+ characters):">
           {/* Shown as text so it can be read out and passed on. */}
           <Input autoFocus autoComplete="off" {...form.bind('password')} />
         </Field>
@@ -40,7 +45,7 @@ export default function PasswordDialog({ user, onSave, onClose }) {
             Cancel
           </Button>
           <Button type="submit" disabled={busy}>
-            Set password
+            {action}
           </Button>
         </div>
       </form>

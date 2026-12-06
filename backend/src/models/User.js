@@ -2,6 +2,9 @@ import mongoose from 'mongoose'
 
 export const ROLES = ['superadmin', 'admin', 'manager']
 
+/** How many managers the admin of a mess can assign. */
+export const MAX_MANAGERS = 2
+
 /** A person who can log in. Mess members who only eat are not users. */
 const userSchema = new mongoose.Schema(
   {
