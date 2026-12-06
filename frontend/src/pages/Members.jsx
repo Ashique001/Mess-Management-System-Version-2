@@ -149,15 +149,16 @@ export default function Members() {
         onDelete={(id) => api.delete(`/members/${id}`)}
         renderFields={({ form, setField }) => (
           <>
-            <Field label="Full Name:">
+            <Field label="Full Name: *">
               <Input
+                required
                 value={form.name}
                 onChange={setField('name')}
                 maxLength={100}
                 autoComplete="off"
               />
             </Field>
-            <Field label="Email:">
+            <Field label="Email: *">
               <Input
                 type="email"
                 required
@@ -167,9 +168,10 @@ export default function Members() {
                 autoComplete="off"
               />
             </Field>
-            <Field label="Phone Number:">
+            <Field label="Phone Number: *">
               <Input
                 type="tel"
+                required
                 value={form.phone}
                 onChange={setField('phone')}
                 maxLength={20}
