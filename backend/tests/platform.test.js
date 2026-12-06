@@ -31,7 +31,9 @@ describe('messes', () => {
   it('counts and lists them with admin and members', async () => {
     const { mess, token } = await makeMess()
     await makeMess({ status: 'pending' })
-    await api(token).post('/members').send({ name: 'Arif', email: 'arif@test.example' })
+    await api(token)
+      .post('/members')
+      .send({ name: 'Arif', email: 'arif@test.example', phone: '01700000000' })
 
     const stats = await owner.get('/platform/stats')
     expect(stats.body).toEqual({
@@ -53,10 +55,12 @@ describe('messes', () => {
   it('shows growth by month', async () => {
     const { token } = await makeMess()
     await makeMess({ status: 'pending' })
-    await api(token).post('/members').send({ name: 'Arif', email: 'arif@test.example' })
     await api(token)
       .post('/members')
-      .send({ name: 'Left', email: 'left@test.example', active: false })
+      .send({ name: 'Arif', email: 'arif@test.example', phone: '01700000000' })
+    await api(token)
+      .post('/members')
+      .send({ name: 'Left', email: 'left@test.example', active: false, phone: '01700000000' })
 
     const growth = await owner.get('/platform/growth?months=3')
     expect(growth.status).toBe(200)
@@ -133,8 +137,12 @@ describe('messes', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const doomed = await makeMess()
     const kept = await makeMess()
-    await api(doomed.token).post('/members').send({ name: 'Gone', email: 'gone@test.example' })
-    await api(kept.token).post('/members').send({ name: 'Stays', email: 'stays@test.example' })
+    await api(doomed.token)
+      .post('/members')
+      .send({ name: 'Gone', email: 'gone@test.example', phone: '01700000000' })
+    await api(kept.token)
+      .post('/members')
+      .send({ name: 'Stays', email: 'stays@test.example', phone: '01700000000' })
     const path = `/platform/messes/${doomed.mess._id}`
 
     expect((await owner.delete(path).send({ confirmName: 'wrong' })).status).toBe(400)
@@ -159,7 +167,7 @@ describe('managers', () => {
   })
 
   const addMember = async (name, email = `${name.toLowerCase()}@test.example`) =>
-    (await admin.post('/members').send({ name, email })).body
+    (await admin.post('/members').send({ name, email, phone: '01700000000' })).body
 
   it('lists the admin as a member', async () => {
     const { items } = (await admin.get('/members')).body
@@ -207,7 +215,9 @@ describe('managers', () => {
 
   it('does not make an inactive member a manager', async () => {
     const left = (
-      await admin.post('/members').send({ name: 'Left', email: 'left@test.example', active: false })
+      await admin
+        .post('/members')
+        .send({ name: 'Left', email: 'left@test.example', active: false, phone: '01700000000' })
     ).body
     const made = await admin.post(`/members/${left.id}/manager`).send({ password: PASSWORD })
     expect(made.status).toBe(400)

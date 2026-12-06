@@ -17,7 +17,8 @@ beforeEach(async () => {
 })
 
 const addMember = async (name = 'Arif', client = admin) =>
-  (await client.post('/members').send({ name, email: 'member@test.example', phone: '017' })).body
+  (await client.post('/members').send({ name, email: 'member@test.example', phone: '01700000000' }))
+    .body
 
 /** Names of the members who are not the admin or a manager. */
 const namesOf = async (client) =>
@@ -33,10 +34,23 @@ describe('access', () => {
     expect((await manager.get('/members')).status).toBe(200)
   })
 
+  it('needs a valid phone number for a new member, and keeps it once given', async () => {
+    const base = { name: 'Nila', email: 'nila@test.example' }
+    for (const phone of [undefined, '', '12', 'call me']) {
+      expect((await admin.post('/members').send({ ...base, phone })).status).toBe(400)
+    }
+    const created = await admin.post('/members').send({ ...base, phone: '+880 1711-111111' })
+    expect(created.status).toBe(201)
+    const cleared = await admin.put(`/members/${created.body.id}`).send({ ...base, phone: '' })
+    expect(cleared.status).toBe(400)
+    const same = await admin.put(`/members/${created.body.id}`).send({ ...base, name: 'Nila B' })
+    expect(same.body).toMatchObject({ name: 'Nila B', phone: '+880 1711-111111' })
+  })
+
   it('lets a manager see the members but not change them', async () => {
     const arif = await addMember()
     expect((await manager.get('/members')).body.items.map((m) => m.name)).toContain('Arif')
-    const person = { name: 'Zara', email: 'zara@test.example' }
+    const person = { name: 'Zara', email: 'zara@test.example', phone: '01700000000' }
     expect((await manager.post('/members').send(person)).status).toBe(403)
     expect((await manager.put(`/members/${arif.id}`).send(person)).status).toBe(403)
     expect((await manager.delete(`/members/${arif.id}`)).status).toBe(403)
@@ -66,7 +80,7 @@ describe('members', () => {
     expect(list.body.items.filter((m) => !m.login).map((m) => m.name)).toEqual(['arif', 'Zara'])
 
     const changed = await admin.put(`/members/${zara.id}`).send({ name: 'Z', active: false })
-    expect(changed.body).toMatchObject({ name: 'Z', active: false, phone: '' })
+    expect(changed.body).toMatchObject({ name: 'Z', active: false, phone: '01700000000' })
 
     expect((await admin.delete(`/members/${zara.id}`)).status).toBe(204)
     expect((await admin.delete(`/members/${zara.id}`)).status).toBe(404)
@@ -74,7 +88,9 @@ describe('members', () => {
   })
 
   it('needs a name', async () => {
-    const response = await admin.post('/members').send({ name: '  ', email: 'a@test.example' })
+    const response = await admin
+      .post('/members')
+      .send({ name: '  ', email: 'a@test.example', phone: '01700000000' })
     expect(response.status).toBe(400)
     expect(response.body.error.message).toBe('Please enter member name.')
   })
@@ -108,12 +124,16 @@ describe('members', () => {
     const small = api((await makeMess({ memberLimit: 1 })).token)
     const first = await addMember('One', small)
     expect(
-      (await small.post('/members').send({ name: 'Two', email: 'two@test.example' })).status,
+      (
+        await small
+          .post('/members')
+          .send({ name: 'Two', email: 'two@test.example', phone: '01700000000' })
+      ).status,
     ).toBe(409)
 
     const inactive = await small
       .post('/members')
-      .send({ name: 'Two', email: 'two@test.example', active: false })
+      .send({ name: 'Two', email: 'two@test.example', active: false, phone: '01700000000' })
     expect(inactive.status).toBe(201)
     const activate = await small
       .put(`/members/${inactive.body.id}`)
@@ -370,9 +390,12 @@ describe('tenant isolation', () => {
 
   it('ignores a messId sent by the client', async () => {
     const other = await makeMess()
-    await admin
-      .post('/members')
-      .send({ name: 'Mine', email: 'mine@test.example', messId: String(other.mess._id) })
+    await admin.post('/members').send({
+      name: 'Mine',
+      email: 'mine@test.example',
+      messId: String(other.mess._id),
+      phone: '01700000000',
+    })
     expect(await namesOf(api(other.token))).toEqual([])
   })
 })

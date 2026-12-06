@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { badRequest, conflict } from '../lib/errors.js'
 import { hashPassword } from '../lib/passwords.js'
-import { email, newPassword, optionalText, requiredText, validate } from '../lib/validate.js'
+import { email, newPassword, phone, requiredText, validate } from '../lib/validate.js'
 import { memberView } from '../lib/views.js'
 import { Deposit } from '../models/Deposit.js'
 import { allow } from '../middleware/auth.js'
@@ -15,15 +15,16 @@ import { findOwned } from '../services/tenant.js'
 
 const memberSchema = z.object({
   name: requiredText('member name', 100),
-  phone: optionalText('phone number', 20),
   active: z.boolean({ error: 'Please choose a status.' }).default(true),
 })
 
-const newMemberSchema = memberSchema.extend({ email })
+// Name, email and phone are all needed for a new member.
+const newMemberSchema = memberSchema.extend({ email, phone })
 
-// Members added before email was required can still be edited without one.
+// Members added before email and phone were required can still be edited without them.
 const changedMemberSchema = memberSchema.extend({
   email: z.union([z.literal(''), email]).optional(),
+  phone: z.union([z.literal(''), phone]).optional(),
 })
 
 const NOT_FOUND = 'Member not found.'
@@ -64,7 +65,9 @@ membersRouter.put('/:id', allow('admin'), async (req, res) => {
   const member = await findOwned(Member, req.params.id, req.mess, NOT_FOUND)
   const input = validate(changedMemberSchema, req.body)
   if (input.email === '' && member.email) throw badRequest('Please enter an email address.')
+  if (input.phone === '' && member.phone) throw badRequest('Please enter a phone number.')
   if (input.email === undefined) delete input.email
+  if (input.phone === undefined) delete input.phone
   const user = await loginOf(member)
   // The email is what this person logs in with.
   if (user && input.email !== undefined && input.email !== member.email) {

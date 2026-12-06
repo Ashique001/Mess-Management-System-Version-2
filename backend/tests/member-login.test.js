@@ -14,7 +14,7 @@ beforeEach(async () => {
   const created = await makeMess()
   mess = created.mess
   admin = api(created.token)
-  await admin.post('/members').send({ name: 'Arif', email: 'arif@test.example', phone: '017' })
+  await admin.post('/members').send({ name: 'Arif', email: 'arif@test.example', phone: '01700000000' })
 })
 
 const memberLogin = (email, password = SHARED) =>
@@ -38,7 +38,7 @@ describe('the shared member password', () => {
     expect(response.body.user).toMatchObject({
       name: 'Arif',
       email: 'arif@test.example',
-      phone: '017',
+      phone: '01700000000',
       role: 'member',
     })
     const member = api(response.body.token)
