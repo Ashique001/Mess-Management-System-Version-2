@@ -14,7 +14,9 @@ beforeEach(async () => {
   const created = await makeMess()
   mess = created.mess
   admin = api(created.token)
-  await admin.post('/members').send({ name: 'Arif', email: 'arif@test.example', phone: '01700000000' })
+  await admin
+    .post('/members')
+    .send({ name: 'Arif', email: 'arif@test.example', phone: '01700000000' })
 })
 
 const memberLogin = (email, password = SHARED) =>
@@ -64,6 +66,46 @@ describe('the shared member password', () => {
       403,
     )
     expect((await member.post('/auth/change-password').send({})).status).toBe(403)
+  })
+
+  it('shows a member their own month, without the market cost or meal rate', async () => {
+    await admin.put('/mess/member-password').send({ password: SHARED })
+    const arif = (await admin.get('/members')).body.items.find((m) => m.name === 'Arif')
+    await admin
+      .post('/members')
+      .send({ name: 'Bashir', email: 'b@test.example', phone: '01800000000' })
+    const bashir = (await admin.get('/members')).body.items.find((m) => m.name === 'Bashir')
+    const put = (id, entry) =>
+      admin.put('/meals/2026-11-02').send({ entries: [{ memberId: id, ...entry }] })
+    await put(arif.id, { lunch: true, dinner: true, guestLunch: 2 })
+    await admin.post('/deposits').send({ memberId: arif.id, date: '2026-11-03', amount: 500 })
+    await admin.post('/deposits').send({ memberId: bashir.id, date: '2026-11-03', amount: 999 })
+    await admin
+      .post('/expenses')
+      .send({ memberId: arif.id, date: '2026-11-03', amount: 300, description: 'Rice' })
+
+    const member = api((await memberLogin('arif@test.example')).body.token)
+    const mine = (await member.get('/reports/mine?month=2026-11')).body
+    expect(mine).toMatchObject({
+      deposit: 500,
+      lunch: 3,
+      dinner: 1,
+      guestMeals: 2,
+      ownMeals: 2,
+      totalMeals: 4,
+      mealShare: 100,
+    })
+    expect(mine.deposits).toHaveLength(1)
+    expect(JSON.stringify(mine)).not.toContain('999')
+    expect((await member.get('/reports/mine')).status).toBe(400)
+    expect((await admin.get('/reports/mine?month=2026-11')).status).toBe(403)
+
+    const monthly = (await member.get('/reports/monthly?from=2026-11-01&to=2026-11-30')).body
+    expect(monthly.mealCount).toBe(4)
+    expect(monthly).not.toHaveProperty('marketCost')
+    expect(monthly).not.toHaveProperty('rate')
+    const staff = (await admin.get('/reports/monthly?from=2026-11-01&to=2026-11-30')).body
+    expect(staff).toMatchObject({ marketCost: 300 })
   })
 
   it('rejects a wrong password, an unknown email and an inactive member', async () => {

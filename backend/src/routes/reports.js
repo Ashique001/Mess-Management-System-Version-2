@@ -1,9 +1,14 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { dayCount } from '../lib/dates.js'
-import { date, monthQuery, validate } from '../lib/validate.js'
+import { date, month, monthQuery, validate } from '../lib/validate.js'
 import { allow } from '../middleware/auth.js'
-import { dashboardReport, monthlyReport, settlementReport } from '../services/reports.js'
+import {
+  dashboardReport,
+  memberOverview,
+  monthlyReport,
+  settlementReport,
+} from '../services/reports.js'
 
 const MAX_DAYS = 366
 
@@ -33,5 +38,17 @@ reportsRouter.get('/settlement', staffOnly, async (req, res) => {
 
 reportsRouter.get('/monthly', async (req, res) => {
   const { from, to } = validate(sheetQuery, req.query)
-  res.json(await monthlyReport(req.mess._id, from, to))
+  const report = await monthlyReport(req.mess._id, from, to)
+  // What the mess spent and its meal rate are not for members.
+  if (req.user.role === 'member') {
+    delete report.marketCost
+    delete report.rate
+  }
+  res.json(report)
+})
+
+/** A member's own deposits and meals for a month. */
+reportsRouter.get('/mine', allow('member'), async (req, res) => {
+  const input = validate(z.object({ month }), req.query)
+  res.json(await memberOverview(req.mess._id, req.user._id, input.month))
 })

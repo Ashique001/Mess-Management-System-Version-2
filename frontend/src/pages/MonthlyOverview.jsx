@@ -1,17 +1,11 @@
 import { CalendarDays, CalendarRange, ClipboardList, Zap } from 'lucide-react'
 import { useState } from 'react'
+import { useAuth } from '../auth/AuthContext.jsx'
 import DailySheet from '../components/DailySheet.jsx'
 import DataTable from '../components/DataTable.jsx'
 import MonthPicker from '../components/MonthPicker.jsx'
 import { Loaded } from '../components/State.jsx'
-import {
-  Card,
-  DateRange,
-  InactiveTag,
-  Notice,
-  PageHeader,
-  StatCard,
-} from '../components/ui.jsx'
+import { Card, DateRange, InactiveTag, Notice, PageHeader, StatCard } from '../components/ui.jsx'
 import { useApi } from '../hooks/useApi.js'
 import { dayCount, formatMoney, isValidDate } from '../lib/format.js'
 import { currentMonth, monthRange, wholeMonth } from '../lib/month.js'
@@ -46,6 +40,8 @@ function rangeProblem(from, to) {
 export default function MonthlyOverview() {
   const [range, setRange] = useState(() => monthRange(currentMonth()))
   const [tab, setTab] = useState('summary')
+  // Members do not see what the mess spent or the meal rate.
+  const isMember = useAuth().user.role === 'member'
   const { from, to } = range
 
   const problem = rangeProblem(from, to)
@@ -94,14 +90,24 @@ export default function MonthlyOverview() {
         <Loaded query={query}>
           {(overview) => (
             <>
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 wide:grid-cols-4">
+              <div
+                className={`grid grid-cols-2 gap-2.5 sm:gap-3.5 ${isMember ? '' : 'wide:grid-cols-4'}`}
+              >
                 <StatCard label="TOTAL MEALS (মোট মিল)" value={overview.mealCount} tone="amber" />
-                <StatCard
-                  label="TOTAL MARKET (মোট বাজার)"
-                  value={formatMoney(overview.marketCost)}
-                  tone="red"
-                />
-                <StatCard label="MEAL RATE (মিল রেট)" value={formatMoney(overview.rate)} highlight />
+                {!isMember && (
+                  <>
+                    <StatCard
+                      label="TOTAL MARKET (মোট বাজার)"
+                      value={formatMoney(overview.marketCost)}
+                      tone="red"
+                    />
+                    <StatCard
+                      label="MEAL RATE (মিল রেট)"
+                      value={formatMoney(overview.rate)}
+                      highlight
+                    />
+                  </>
+                )}
                 <StatCard label="ACTIVE BORDERS (সদস্য)" value={overview.activeMembers} />
               </div>
 
