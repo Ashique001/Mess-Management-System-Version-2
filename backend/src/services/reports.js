@@ -43,10 +43,7 @@ export async function settlementReport(messId, from, to) {
   const $match = period(messId, from, to)
   const [members, meals, deposits, marketPaisa] = await Promise.all([
     listMembers(messId),
-    MealDay.aggregate([
-      { $match },
-      { $group: { _id: '$memberId', ...MEAL_COUNTS } },
-    ]),
+    MealDay.aggregate([{ $match }, { $group: { _id: '$memberId', ...MEAL_COUNTS } }]),
     Deposit.aggregate([
       { $match },
       { $group: { _id: '$memberId', total: { $sum: '$amountPaisa' } } },
@@ -77,6 +74,43 @@ export async function monthlyReport(messId, from, to) {
   })
 }
 
+/** One member's own month: deposits and meals, with no money figures of the mess. */
+export async function memberOverview(messId, memberId, month) {
+  const match = { messId, date: inMonth(month) }
+  const guestMeals = {
+    $sum: { $add: [{ $ifNull: ['$guestLunch', 0] }, { $ifNull: ['$guestDinner', 0] }] },
+  }
+  const [own, everyone, deposits] = await Promise.all([
+    MealDay.aggregate([
+      { $match: { ...match, memberId } },
+      { $group: { _id: null, ...MEAL_COUNTS, guests: guestMeals } },
+    ]),
+    MealDay.aggregate([{ $match: match }, { $group: { _id: null, ...MEAL_COUNTS } }]),
+    Deposit.find({ ...match, memberId })
+      .sort({ date: 1, _id: 1 })
+      .lean(),
+  ])
+
+  const { lunch = 0, dinner = 0, guests = 0 } = own[0] ?? {}
+  const totalMeals = lunch + dinner
+  const messMeals = everyone.length ? everyone[0].lunch + everyone[0].dinner : 0
+  return {
+    month,
+    deposit: toTaka(deposits.reduce((sum, d) => sum + d.amountPaisa, 0)),
+    deposits: deposits.map((d) => ({
+      id: String(d._id),
+      date: d.date,
+      amount: toTaka(d.amountPaisa),
+    })),
+    lunch,
+    dinner,
+    guestMeals: guests,
+    ownMeals: totalMeals - guests,
+    totalMeals,
+    mealShare: messMeals > 0 ? (totalMeals / messMeals) * 100 : 0,
+  }
+}
+
 const LATEST = 15
 
 /**
@@ -95,10 +129,7 @@ export async function dashboardReport(messId, month) {
       listMembers(messId),
       totalPaisa(Deposit, match),
       totalPaisa(Expense, match),
-      MealDay.aggregate([
-        { $match: match },
-        { $group: { _id: null, ...MEAL_COUNTS } },
-      ]),
+      MealDay.aggregate([{ $match: match }, { $group: { _id: null, ...MEAL_COUNTS } }]),
       newest(Deposit),
       newest(Expense),
       newest(MealDay),

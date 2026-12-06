@@ -4,6 +4,7 @@ import { CircleUser } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { ROLE_NAMES } from '../auth/roles.js'
 import Avatar from '../components/Avatar.jsx'
+import MemberOverview from '../components/MemberOverview.jsx'
 import { FormError } from '../components/AuthShell.jsx'
 import DetailsCard from '../components/DetailsCard.jsx'
 import { useFeedback } from '../components/Feedback.jsx'
@@ -133,6 +134,7 @@ export default function Account() {
               ]
         }
       />
+      {isMember && <MemberOverview />}
       {/* Members share the mess's password, so they have none of their own. */}
       {!isMember && <PasswordForm />}
       {user.role === 'admin' && <MemberPasswordForm />}
