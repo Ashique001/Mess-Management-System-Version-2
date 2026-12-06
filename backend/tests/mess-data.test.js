@@ -17,8 +17,13 @@ beforeEach(async () => {
 })
 
 const addMember = async (name = 'Arif', client = admin) =>
-  (await client.post('/members').send({ name, email: 'member@test.example', phone: '01700000000' }))
-    .body
+  (
+    await client.post('/members').send({
+      name,
+      email: `${name.trim().toLowerCase()}@test.example`,
+      phone: '01700000000',
+    })
+  ).body
 
 /** Names of the members who are not the admin or a manager. */
 const namesOf = async (client) =>
@@ -45,6 +50,25 @@ describe('access', () => {
     expect(cleared.status).toBe(400)
     const same = await admin.put(`/members/${created.body.id}`).send({ ...base, name: 'Nila B' })
     expect(same.body).toMatchObject({ name: 'Nila B', phone: '+880 1711-111111' })
+  })
+
+  it('does not take the same email twice in a mess', async () => {
+    const first = await addMember('Nila')
+    const again = { name: 'Other', email: 'NILA@test.example', phone: '01800000000' }
+    const repeated = await admin.post('/members').send(again)
+    expect(repeated.status).toBe(409)
+    expect(repeated.body.error.message).toBe('A member with this email already exists.')
+
+    // Changing another member to that email is refused too; keeping one's own is fine.
+    const second = await addMember('Omar')
+    const taken = await admin.put(`/members/${second.id}`).send({ ...again, name: 'Omar' })
+    expect(taken.status).toBe(409)
+    const own = await admin.put(`/members/${first.id}`).send({ ...again, name: 'Nila B' })
+    expect(own.status).toBe(200)
+
+    // Another mess may have a member with the same email.
+    const other = api((await makeMess()).token)
+    expect((await other.post('/members').send(again)).status).toBe(201)
   })
 
   it('lets a manager see the members but not change them', async () => {
