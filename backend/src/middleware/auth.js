@@ -1,5 +1,7 @@
 import { forbidden, unauthorized } from '../lib/errors.js'
 import { verifyToken } from '../lib/tokens.js'
+import { memberAccount } from '../lib/views.js'
+import { Member } from '../models/Member.js'
 import { Mess } from '../models/Mess.js'
 import { User } from '../models/User.js'
 
@@ -21,6 +23,8 @@ export async function authenticate(req, res, next) {
     throw unauthorized(EXPIRED)
   }
 
+  if (payload.role === 'member') return authenticateMember(req, payload, next)
+
   const user = await User.findById(payload.sub)
   if (!user || !user.active || user.tokenVersion !== payload.v) throw unauthorized(EXPIRED)
 
@@ -28,6 +32,22 @@ export async function authenticate(req, res, next) {
   if (user.role !== 'superadmin' && !mess) throw unauthorized(EXPIRED)
 
   req.user = user
+  req.mess = mess
+  next()
+}
+
+/** A member who logged in with the mess's shared password. */
+async function authenticateMember(req, payload, next) {
+  const member = await Member.findById(payload.sub)
+  const mess = member && (await Mess.findById(member.messId))
+  const valid =
+    member?.active &&
+    !member.userId &&
+    mess?.memberPasswordSet &&
+    mess.memberTokenVersion === payload.v
+  if (!valid) throw unauthorized(EXPIRED)
+
+  req.user = memberAccount(member, mess)
   req.mess = mess
   next()
 }

@@ -3,6 +3,7 @@
 import { toTaka } from './calculations.js'
 
 export const userView = (user) => ({
+  phone: user.phone,
   id: String(user._id),
   name: user.name,
   email: user.email,
@@ -20,8 +21,26 @@ export const messView = (mess) =>
     phone: mess.phone,
     status: mess.status,
     memberLimit: mess.memberLimit,
+    memberPasswordSet: mess.memberPasswordSet,
     createdAt: mess.createdAt,
   }
+
+/**
+ * A member who logged in with the shared password. Not a User: it only looks
+ * like one to the rest of the code. `tokenVersion` is the mess's.
+ */
+export const memberAccount = (member, mess) => ({
+  _id: member._id,
+  messId: member.messId,
+  name: member.name,
+  email: member.email,
+  phone: member.phone,
+  role: 'member',
+  active: member.active,
+  tokenVersion: mess.memberTokenVersion,
+  createdAt: member.createdAt,
+  lastLoginAt: null,
+})
 
 export const sessionView = (user, mess) => ({ user: userView(user), mess: messView(mess) })
 

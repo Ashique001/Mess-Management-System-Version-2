@@ -32,6 +32,7 @@ domain, add it to the Content-Security-Policy there.
 | Visitor | Front page, log in, register a mess |
 | Super admin | All messes: approve, suspend, member limit, passwords, delete |
 | Mess admin | Everything a manager has, plus Team and Settings |
+| Member (shared password) | Monthly overview and My Account only |
 | Manager | Dashboard, members, deposits, market, meals, monthly overview, reports |
 
 Everyone who is logged in can change their own password.

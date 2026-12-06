@@ -171,6 +171,8 @@ Dates are `YYYY-MM-DD`. Amounts are in taka with up to two decimals.
 | `PATCH /team/:userId` | `name?, active?, password?` |
 | `DELETE /team/:userId` | |
 | `PUT /mess` | `name, address?, phone?` |
+| `PUT /mess/member-password` | `password`. The one password shared with members; ends their logins |
+| `DELETE /mess/member-password` | Turns member login off |
 
 ### Super admin only
 

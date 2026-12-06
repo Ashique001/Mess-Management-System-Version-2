@@ -12,9 +12,10 @@ import {
   transactionId,
   validate,
 } from '../lib/validate.js'
-import { sessionView } from '../lib/views.js'
-import { authenticate } from '../middleware/auth.js'
+import { memberAccount, sessionView } from '../lib/views.js'
+import { allow, authenticate } from '../middleware/auth.js'
 import { rateLimit } from '../middleware/rateLimit.js'
+import { Member } from '../models/Member.js'
 import { Mess } from '../models/Mess.js'
 import { User } from '../models/User.js'
 import { createMessWithAdmin } from '../services/accounts.js'
@@ -31,7 +32,9 @@ const registerSchema = z.object({
 
 const loginSchema = z.object({
   email,
-  password: z.string({ error: 'Please enter your password.' }).min(1, 'Please enter your password.'),
+  password: z
+    .string({ error: 'Please enter your password.' })
+    .min(1, 'Please enter your password.'),
 })
 
 const changePasswordSchema = z.object({
@@ -90,22 +93,51 @@ authRouter.post('/login', loginLimitByVisitor, loginLimitByAccount, async (req, 
   startSession(res, user, mess)
 })
 
+/**
+ * A member logs in with their own email and the password the admin shares with
+ * the whole mess. Admins and managers use the normal login.
+ */
+authRouter.post('/member-login', loginLimitByVisitor, loginLimitByAccount, async (req, res) => {
+  const input = validate(loginSchema, req.body)
+  // The same email may be a member of more than one mess.
+  const members = await Member.find({ email: input.email, active: true, userId: null })
+  const invalid = new AppError(401, 'Email or password is incorrect.', 'INVALID_LOGIN')
+  for (const member of members) {
+    const mess = await Mess.findById(member.messId).select('+memberPasswordHash')
+    if (!mess?.memberPasswordSet) continue
+    if (!(await verifyPassword(input.password, mess.memberPasswordHash))) continue
+    if (mess.status !== 'active') {
+      throw forbidden('Your mess is not active. Please ask your mess admin.', 'MESS_SUSPENDED')
+    }
+    return startSession(res, memberAccount(member, mess), mess)
+  }
+  // Takes as long as a real check, so the time does not show whether the email exists.
+  await verifyPassword(input.password, undefined)
+  throw invalid
+})
+
 authRouter.get('/me', authenticate, (req, res) => {
   res.json(sessionView(req.user, req.mess))
 })
 
 /** Changes the password and ends every other login of this user. */
-authRouter.post('/change-password', authenticate, passwordLimit, async (req, res) => {
-  const input = validate(changePasswordSchema, req.body)
-  const user = await User.findById(req.user._id).select('+passwordHash')
-  if (!(await verifyPassword(input.currentPassword, user.passwordHash))) {
-    throw badRequest('Your current password is incorrect.')
-  }
-  if (input.currentPassword === input.newPassword) {
-    throw badRequest('Please choose a different password.')
-  }
-  user.passwordHash = await hashPassword(input.newPassword)
-  user.tokenVersion += 1
-  await user.save()
-  startSession(res, user, req.mess)
-})
+authRouter.post(
+  '/change-password',
+  authenticate,
+  allow('superadmin', 'admin', 'manager'),
+  passwordLimit,
+  async (req, res) => {
+    const input = validate(changePasswordSchema, req.body)
+    const user = await User.findById(req.user._id).select('+passwordHash')
+    if (!(await verifyPassword(input.currentPassword, user.passwordHash))) {
+      throw badRequest('Your current password is incorrect.')
+    }
+    if (input.currentPassword === input.newPassword) {
+      throw badRequest('Please choose a different password.')
+    }
+    user.passwordHash = await hashPassword(input.newPassword)
+    user.tokenVersion += 1
+    await user.save()
+    startSession(res, user, req.mess)
+  },
+)

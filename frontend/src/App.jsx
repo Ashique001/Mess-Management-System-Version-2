@@ -70,6 +70,11 @@ function AppRoutes() {
             <Route path="platform" element={<Messes />} />
             <Route path="platform/messes/:messId" element={<MessDetail />} />
           </>
+        ) : user.role === 'member' ? (
+          <>
+            <Route index element={<Navigate to="/monthly" replace />} />
+            <Route path="monthly" element={<MonthlyOverview />} />
+          </>
         ) : (
           <>
             <Route index element={<Home />} />
