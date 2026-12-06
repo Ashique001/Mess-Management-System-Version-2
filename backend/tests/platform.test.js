@@ -32,7 +32,7 @@ describe('messes', () => {
   it('counts and lists them with admin and members', async () => {
     const { mess, token } = await makeMess()
     await makeMess({ status: 'pending' })
-    await api(token).post('/members').send({ name: 'Arif' })
+    await api(token).post('/members').send({ name: 'Arif', email: 'arif@test.example' })
 
     const stats = await owner.get('/platform/stats')
     expect(stats.body).toEqual({
@@ -54,8 +54,8 @@ describe('messes', () => {
   it('shows growth by month', async () => {
     const { token } = await makeMess()
     await makeMess({ status: 'pending' })
-    await api(token).post('/members').send({ name: 'Arif' })
-    await api(token).post('/members').send({ name: 'Left', active: false })
+    await api(token).post('/members').send({ name: 'Arif', email: 'arif@test.example' })
+    await api(token).post('/members').send({ name: 'Left', email: 'left@test.example', active: false })
 
     const growth = await owner.get('/platform/growth?months=3')
     expect(growth.status).toBe(200)
@@ -132,8 +132,8 @@ describe('messes', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const doomed = await makeMess()
     const kept = await makeMess()
-    await api(doomed.token).post('/members').send({ name: 'Gone' })
-    await api(kept.token).post('/members').send({ name: 'Stays' })
+    await api(doomed.token).post('/members').send({ name: 'Gone', email: 'gone@test.example' })
+    await api(kept.token).post('/members').send({ name: 'Stays', email: 'stays@test.example' })
     const path = `/platform/messes/${doomed.mess._id}`
 
     expect((await owner.delete(path).send({ confirmName: 'wrong' })).status).toBe(400)

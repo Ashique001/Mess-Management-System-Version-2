@@ -28,6 +28,7 @@ export const sessionView = (user, mess) => ({ user: userView(user), mess: messVi
 export const memberView = (member) => ({
   id: String(member._id),
   name: member.name,
+  email: member.email,
   phone: member.phone,
   active: member.active,
 })
